@@ -1,5 +1,5 @@
 import {after} from 'next/server'
-import {externalGameUrl} from '../game-distribution/external-game-url'
+import {requireZipSubmission,ZIP_REQUIRED_MESSAGE} from '../game-distribution/creator-publication'
 import {deliverSubmissionNotifications} from '../game-distribution/submission-notifications'
 import 'server-only'
 import {authenticateDeveloper} from './developerIdentity'
@@ -40,6 +40,7 @@ export async function developerSubmissionRequest(request:Request,operation:'game
     const actor=await deps.authenticate(request)
     phase='authorization'
     if(request.method!=='GET'&&!adminOriginAllowed(request))throw new UploadError('forbidden',403)
+    if(operation==='external'&&request.method!=='GET')throw new UploadError('zip_required',410)
     phase='repository_configuration'
     const db=deps.db(requestId)
     if(operation==='external'){
@@ -48,24 +49,6 @@ export async function developerSubmissionRequest(request:Request,operation:'game
         if(!Number.isInteger(offset)||offset<0||offset>100000)throw new UploadError('invalid_request')
         return Response.json({data:await db.call('distribution_developer_external',{p_actor:actor,p_offset:offset})},{headers})
       }
-      if(!deps.enabled())throw new UploadError('service_unavailable',503)
-      const {body,cover}=request.headers.get('content-type')?.startsWith('multipart/form-data')
-        ? await readCatalogueForm(request) : {body:await readJsonObject(request,4096),cover:null}
-      if(body.ownership!==true||Object.keys(body).some(key=>!['gameId','revisionId','url','ownership'].includes(key))
-        ||typeof body.gameId!=='string'||typeof body.revisionId!=='string')throw new UploadError('invalid_request')
-      assertUploadId(body.gameId);assertUploadId(body.revisionId)
-      let external
-      try{external=externalGameUrl(body.url)}catch{throw new UploadError('invalid_external_game_url')}
-      await db.call('distribution_require_verified_email',{p_actor:actor})
-      let coverUrl=null
-      if(cover){
-        await db.call('distribution_owned_draft',{p_actor:actor,p_game:body.gameId})
-        try{await validateGameThumbnail(cover)}catch{throw new UploadError('invalid_cover')}
-        if(!deps.cover)throw new UploadError('service_unavailable',503)
-        coverUrl=await deps.cover(cover)
-      }
-      return submitted(await db.call<string>('distribution_submit_external',{p_actor:actor,p_game:body.gameId,
-        p_revision:body.revisionId,p_url:external.url,p_origin:external.origin,p_cover:coverUrl}))
     }
     if(request.method==='GET'){
       phase='rpc'
@@ -78,7 +61,7 @@ export async function developerSubmissionRequest(request:Request,operation:'game
     if(!deps.enabled()){reason='uploads_disabled';throw new UploadError('service_unavailable',503)}
     phase='request_validation'
     if(operation==='submissions' && request.headers.get('content-type')?.startsWith('multipart/form-data')){
-      const {body,cover}=await readCatalogueForm(request),input=catalogueInput(body)
+      const {body,cover}=await readCatalogueForm(request);requireZipSubmission(body);const input=catalogueInput(body)
       await db.call('distribution_require_verified_email',{p_actor:actor})
       phase='rpc'
       const context=await db.call<{submissionId:string|null}>('distribution_editorial_context',{p_actor:actor,p_upload:input.p_upload})
@@ -93,7 +76,7 @@ export async function developerSubmissionRequest(request:Request,operation:'game
       phase='rpc'
       return submitted(await db.call<string>('distribution_submit_catalogue',{p_actor:actor,...input,p_cover:url}))
     }
-    const body=await readJsonObject(request,20000)
+    const body=await readJsonObject(request,20000);requireZipSubmission(body)
     if(operation==='games') {
       const key=request.headers.get('Idempotency-Key')??'';assertUploadId(key)
       if(Object.keys(body).length!==1||typeof body.title!=='string'||!body.title.trim()||body.title.length>160)throw new UploadError('invalid_request')
@@ -111,5 +94,5 @@ export async function developerSubmissionRequest(request:Request,operation:'game
         operation:operation==='games'?(request.method==='GET'?'list_managed_games':'register_game'):'submissions',phase,status:safe.status,code:safe.code,...(reason?{reason}:{})}
       try{(deps.log??(event=>console.error(JSON.stringify(event))))(entry)}catch{/* Diagnostics cannot alter the public response. */}
     }
-    return Response.json({error:{code:safe.code}},{status:safe.status,headers})}
+    return Response.json({error:{code:safe.code,...(safe.code==='zip_required'?{message:ZIP_REQUIRED_MESSAGE}:{})}},{status:safe.status,headers})}
 }

@@ -55,6 +55,23 @@ try {
  await assert.rejects(run('psql',[...args,'-f',join(root,'supabase/migrations/20261029000200_profile_privacy.sql')]),error=>/profile_public_projection_required/.test(error.stderr));
  assert.deepEqual(await snapshot(),base,'Une fermeture prématurée ne modifie aucun privilège');
  for(const name of migrations) {
+  if(name==='20261203000100_creator_zip_only.sql'){
+   // Les anciennes écritures ne servent qu’à qualifier l’historique avant fermeture.
+   for(const file of ['external-game-publication-db.sql','external-developer-submission-db.sql'])await run('psql',[...args,'-f',join(root,'tests',file)])
+   if(process.argv.includes('--focus-external-publication')){
+  const fixture=await readFile(join(root,'tests/external-game-publication-db.sql'),'utf8')
+  await query(fixture.split('do $')[0]+'commit;')
+  const actor='ef400000-0000-4000-8000-000000000001',revision='ef400000-0000-4000-8000-000000000005'
+  const review=(action,tail='')=>query("set role service_role;select public.distribution_external_review('"+actor+"','"+revision+"','"+action+"'"+tail+")")
+  for(const [action,tail] of [['approve',",null,'https://play.example.com',true"],['publish','']]){
+    const races=await Promise.allSettled([review(action,tail),review(action,tail)])
+    assert.equal(races.filter(result=>result.status==='fulfilled').length,1,JSON.stringify(races))
+    assert.match(races.find(result=>result.status==='rejected').reason.stderr,/external_review_conflict/)
+  }
+
+   }
+   await run('psql',[...args,'-f',join(root,'tests/creator-zip-history-setup.sql')])
+  }
   let professionalHistory
   if(name==='20261124000100_developer_professional_email.sql'){
    await query("insert into auth.users(id,email,email_confirmed_at) values('eb240000-0000-4000-8000-000000000001','legacy-auth@example.test',now());insert into developer_contacts(user_id,first_name,last_name,contact_email,public_name) values('eb240000-0000-4000-8000-000000000001','Historical','Fixture','legacy-professional@example.test','Unchanged studio');insert into game_submissions(id,name_or_studio,email,game_title,demo_url,game_type,description) values('eb240000-0000-4000-8000-000000000002','Historical','legacy-professional@example.test','Historical game','https://example.test','web','Fixture');insert into game_submission_notifications(submission_id,event_key,contact_snapshot,message,sent_at,attempts) values('eb240000-0000-4000-8000-000000000002','internal','{}','{\"text\":\"internal frozen\"}',now(),1);insert into game_submission_notifications(id,submission_id,event_key,contact_snapshot,notification,message,lease_token,lease_until) values('eb240000-0000-4000-8000-000000000003','eb240000-0000-4000-8000-000000000002','review:historical','{}','{\"event\":\"correction\",\"recipient\":\"legacy-auth@example.test\"}','{\"text\":\"historical confidential frozen\"}',gen_random_uuid(),now()+interval '2 minutes')")
@@ -156,7 +173,12 @@ try {
   }
   const state=await snapshot();snapshots.push(state);reference.stages.push(state.objects)
  }
- if(process.argv.includes('--focus-professional-email')){
+ if(process.argv.includes('--focus-creator-zip')){
+  await run('psql',[...args,'-f',join(root,'tests/creator-zip-only-db.sql')])
+  if(process.argv.includes('--write'))await writeFile(join(root,'contracts/production-schema.v1.json'),JSON.stringify(reference)+'\n')
+  else assert.deepEqual(JSON.parse(await readFile(join(root,'contracts/production-schema.v1.json'),'utf8')),reference)
+  console.log('Creator ZIP SQL PASS: URL creation denied, history, private preview, admin catalogue and external launch preserved.')
+ }else if(process.argv.includes('--focus-professional-email')){
   assert.equal(compareSchema(await snapshot(),reference).status,'PASS')
   const preflight=JSON.parse((await run('psql',[...args,'-qAt','-f',join(root,'docs/sql/developer-professional-email-preflight.sql')])).stdout.trim())
   assert.equal(preflight.workspace,true);assert.equal(preflight.email_events,true);assert.equal(preflight.already_applied,true)
@@ -172,26 +194,15 @@ try {
   console.log('Professional email SQL PASS: independent confirmation, quotas, retries, privacy, immutable events and submission guards.')
  }else if(process.argv.includes('--focus-developer-workspace')){
   assert.equal(compareSchema(await snapshot(),reference).status,'PASS')
-  for(const name of ['developer-workspace-db.sql','external-developer-submission-db.sql','external-game-publication-db.sql','maintenance-db.sql'])await run('psql',[...args,'-f',join(root,'tests',name)])
+  for(const name of ['developer-workspace-db.sql','creator-zip-only-db.sql','maintenance-db.sql'])await run('psql',[...args,'-f',join(root,'tests',name)])
   const {developerEmailPipeline}=await import('./developer-email-pipeline-db.mjs')
   await developerEmailPipeline(async sql=>(await query(sql)).stdout.trim())
   if(process.argv.includes('--write'))await writeFile(join(root,'contracts/production-schema.v1.json'),JSON.stringify(reference)+'\n')
   else assert.deepEqual(JSON.parse(await readFile(join(root,'contracts/production-schema.v1.json'),'utf8')),reference)
   console.log('Developer workspace SQL PASS: ownership, statistics, correction, shared review queue, ZIP/URL lifecycle, immutable payloads, historical notifications and grants.')
  }else if(process.argv.includes('--focus-external-publication')){
-  await run('psql',[...args,'-f',join(root,'tests/external-game-publication-db.sql')])
-  await run('psql',[...args,'-f',join(root,'tests/external-developer-submission-db.sql')])
-  const fixture=await readFile(join(root,'tests/external-game-publication-db.sql'),'utf8')
-  await query(fixture.split('do $$')[0]+'commit;')
-  const actor='ef400000-0000-4000-8000-000000000001',revision='ef400000-0000-4000-8000-000000000005'
-  const review=(action,tail='')=>query("set role service_role;select public.distribution_external_review('"+actor+"','"+revision+"','"+action+"'"+tail+")")
-  for(const [action,tail] of [['approve',",null,'https://play.example.com',true"],['publish','']]){
-    const races=await Promise.allSettled([review(action,tail),review(action,tail)])
-    assert.equal(races.filter(result=>result.status==='fulfilled').length,1,JSON.stringify(races))
-    assert.match(races.find(result=>result.status==='rejected').reason.stderr,/external_review_conflict/)
-  }
-  if(process.argv.includes('--write'))await writeFile(join(root,'contracts/production-schema.v1.json'),JSON.stringify(reference)+'\n')
-  console.log('External submission, review, catalogue, launch and concurrent decisions SQL PASS')
+  await run('psql',[...args,'-f',join(root,'tests/creator-zip-only-db.sql')])
+  console.log('External historical review and creator ZIP closure SQL PASS')
  }else if(process.argv.includes('--focus-public-versions')){
   const {publicVersionBrowserIntegration}=await import('./public-version-browser-db.mjs')
   await publicVersionBrowserIntegration(async sql=>(await query(sql)).stdout.trim())
@@ -202,7 +213,7 @@ try {
  }else{
  const final=await snapshot()
  await run('psql',[...args,'-f',join(root,'tests/developer-workspace-db.sql')])
- await run('psql',[...args,'-f',join(root,'tests/external-developer-submission-db.sql')])
+ await run('psql',[...args,'-f',join(root,'tests/creator-zip-only-db.sql')])
  await assert.rejects(run('psql',[...args,'-f',join(root,'supabase/migrations/20261024000100_account_deletion.sql')]))
  assert.equal(compareSchema(base,reference).status,'MIGRATIONS_REQUIRED',JSON.stringify(compareSchema(base,reference).rows.filter(row=>row.status==='BLOCKING_DRIFT')))
  assert.equal(compareSchema(base,reference).rows.some(row=>row.status==='DIFFERENCE_EXPECTED'),true)

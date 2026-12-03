@@ -82,6 +82,7 @@ export const migrations = Object.freeze([
   '20261123000100_developer_workspace.sql',
   '20261123000200_developer_email_events.sql',
   '20261124000100_developer_professional_email.sql',
+  '20261203000100_creator_zip_only.sql',
 ])
 
 const shared = ['GAME_CONTENT_BASE_DOMAIN', 'GAME_CONTENT_PUBLIC_BASE', 'GAME_CONTENT_PREVIEW_BASE', 'GAME_PORTAL_ORIGINS']

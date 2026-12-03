@@ -18,7 +18,7 @@ La fiche est en lecture seule par défaut. « Modifier » ouvre les champs ; « 
 
 Les formulaires de dépôt affichent uniquement un résumé de cette fiche et son état de vérification. Leur lien conduit à `/developer/profile` pour créer, modifier ou vérifier les coordonnées. Aucun second formulaire de profil n’est intégré à un brouillon. Le raccourci du Dashboard se trouve dans la section « Mon profil » ; l’accès principal reste dans « Mon compte ».
 
-La confirmation d’un dépôt ouvre directement son dossier. Une correction ZIP appelle la préparation existante du brouillon, conserve le `gameId` et les anciens builds, puis ouvre le formulaire approprié. Une correction URL crée toujours une révision immuable. Les mises à jour depuis un dossier conservent le contexte du jeu sélectionné.
+La confirmation d’un dépôt ouvre directement son dossier. Une correction ZIP appelle la préparation existante du brouillon, conserve le `gameId` et les anciens builds, puis ouvre le formulaire approprié. Les anciennes révisions URL restent immuables et consultables ; tout nouveau dépôt créateur nécessite un build ZIP. Les mises à jour depuis un dossier conservent le contexte du jeu sélectionné.
 
 Les listes de projets sont paginées par 50. Une fiche présente 100 builds et révisions par page, avec les 50 dernières décisions de chaque élément. Les données plus anciennes restent conservées. Les motifs de décision ZIP sont désormais enregistrés avec les événements futurs ; les anciens motifs qui n’étaient pas journalisés ne sont pas reconstitués. Le dernier motif connu reste affiché.
 
@@ -30,7 +30,7 @@ Les listes de projets sont paginées par 50. Une fiche présente 100 builds et r
 | Accès | `authenticateDeveloper` vérifie le JWT avec Auth ; la RPC applique `account_assert_allowed` et `distribution_can_upload`. L’acteur vient exclusivement du serveur. Les propriétaires, membres autorisés et gestionnaires existants conservent leur périmètre. |
 | Versions ZIP | Uploads, versions, revues et événements existants ; diagnostic et lecteur privés du parcours précédent |
 | URL externe | Révisions, décisions transactionnelles et lecteur strict existants ; aucune URL libre transmise au lecteur |
-| Correction | `distribution_prepare_build_correction` et `distribution_submit_external`, sans suppression du dossier ni de ses versions |
+| Correction | `distribution_prepare_build_correction` pour les ZIP ; dépôt URL fermé, sans suppression du dossier ni de ses versions |
 | Administration | Décisions et transactions existantes ; nouveau modèle de lecture commun au compteur et à la liste filtrée |
 | E-mails | File `game_submission_notifications`, mêmes réservations, préparation figée, transport Resend et acquittements |
 

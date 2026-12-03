@@ -85,12 +85,12 @@ try{
   page.once('dialog',d=>d.accept());await button.click();await page.waitForURL('**/publier-un-jeu?mode=update&game='+games[1].id);const req=requests.filter(r=>r.method==='POST').at(-1);assert.deepEqual(req.body,{action:'prepare-correction',gameId:games[1].id,uploadId:'build-1'})
  })
  await test('anonymous, denied and unconfirmed sessions have explicit safe states',async()=>{
-  let before=requests.length;await page.goto(origin+'/developer?anonymous');await page.getByText('Connectez-vous ou créez un compte pour effectuer cette action.').waitFor();assert.ok(!requests.slice(before).some(r=>r.path==='/api/developer/workspace'))
+  await page.waitForLoadState('networkidle');let before=requests.length;await page.goto(origin+'/developer?anonymous');await page.getByText('Connectez-vous ou créez un compte pour effectuer cette action.').waitFor();assert.ok(!requests.slice(before).some(r=>r.path==='/api/developer/workspace'))
   await page.goto(origin+'/developer/games?other');await page.getByRole('alert').waitFor();assert.ok(!(await page.locator('main').innerText()).includes('Les îles d’azur'))
   await page.goto(origin+'/developer?unconfirmed');await page.getByLabel('Adresse professionnelle du développeur').waitFor();await page.screenshot({path:join(output,'unconfirmed-mobile.png'),fullPage:true})
  })
  await test('external submission is readable and does not start an iframe implicitly',async()=>{
-  await page.goto(origin+'/developer/submissions');await page.getByRole('button',{name:'Révisions URL · Externe'}).click();await page.getByText('Le jardin des possibles',{exact:true}).waitFor();assert.equal(await page.locator('iframe').count(),0);await page.screenshot({path:join(output,'external-submissions-mobile.png'),fullPage:true})
+  await page.goto(origin+'/developer/submissions');await page.getByRole('button',{name:'Révisions URL · Externe'}).click();await page.getByText('Le jardin des possibles',{exact:true}).waitFor();assert.equal(await page.locator('iframe').count(),0);await page.getByText('Ancien dépôt par URL. Les nouvelles soumissions et corrections nécessitent un build HTML5 ZIP avec chibasko.json. Cette révision reste consultable.').waitFor();assert.equal(await page.getByText('Soumettre une nouvelle URL',{exact:true}).count(),0);await page.screenshot({path:join(output,'external-submissions-mobile.png'),fullPage:true})
  })
  await test('a long unbroken game title fits a mobile management page',async()=>{
   const saved=games[0].title;games[0].title='Projet'+''.padStart(154,'x')

@@ -1,6 +1,6 @@
 'use client'
 import AuthRequired from '@/components/AuthRequired'
-import ExternalSubmissions from './ExternalSubmissions'
+import ExternalSubmissionHistory from './ExternalSubmissionHistory'
 import Link from 'next/link'
 import {useEffect,useState,useRef} from 'react'
 import {useRouter} from 'next/navigation'
@@ -26,7 +26,7 @@ function List({token}:{token:string}){
  return <section className={styles.page}><PageHeader title="Mes soumissions" description="Suivez chaque dépôt, consultez les décisions et préparez les corrections demandées."/>
   <div className={styles.notice}>Une vérification technique réussie autorise la prévisualisation, sans garantir l’acceptation ni la mise en ligne. Chaque décision reste liée à la version examinée.</div>
   <div className={styles.tabs} aria-label="Hébergement des soumissions"><button aria-pressed={hosting==='zip'} onClick={()=>setHosting('zip')}>Builds ZIP · Chibasko Games</button><button aria-pressed={hosting==='external'} onClick={()=>setHosting('external')}>Révisions URL · Externe</button></div>
-  {hosting==='external'?<ExternalSubmissions token={token}/>:<>
+  {hosting==='external'?<ExternalSubmissionHistory token={token}/>:<>
   <div className={styles.filters}><label>Statut de revue<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Tous les statuts</option><option value="correction">Correction demandée</option><option value="waiting">En attente de décision</option><option value="accepted">Version acceptée</option></select></label><button className={styles.secondary} onClick={()=>{setRows(null);setReload(n=>n+1)}}>Recharger le suivi</button></div>
   {error&&<p role="alert" className={styles.notice}>{error}</p>}{!rows&&!error&&<p role="status">Chargement des soumissions…</p>}
   {rows&&!shown?.length&&!error&&<Empty title="Aucun build dans cette sélection" icon="send">Les builds de vos jeux apparaîtront ici après leur envoi. Les propositions historiques sans build restent conservées dans l’administration.</Empty>}

@@ -1,3 +1,4 @@
+import {requireZipSubmission,ZIP_REQUIRED_MESSAGE} from '../game-distribution/creator-publication'
 import 'server-only'
 import { createUserAuthClient } from './adminAuthorization'
 import { adminOriginAllowed } from './adminRequest'
@@ -44,7 +45,7 @@ export async function developerUploadRequest(request: Request, operation: 'creat
     phase=operation
     let body:Record<string,unknown>|undefined
     if(operation==='create'){
-      phase='body_parsing';body=await readJsonObject(request)
+      phase='body_parsing';body=await readJsonObject(request);requireZipSubmission(body)
       const version=body.version
       input={versionType:typeof version,...(typeof version==='string'?{versionLength:version.length,versionHasWhitespace:/\s/.test(version),versionHasNonAscii:/[^\x20-\x7e]/.test(version),...(/^[0-9A-Za-z.+-]{1,64}$/.test(version)?{version}:{})}:{}),archiveSizeType:typeof body.archiveSize,...(typeof body.archiveSize==='number'&&Number.isFinite(body.archiveSize)?{archiveSize:body.archiveSize}:{})}
       phase='upload_service_create'
@@ -63,6 +64,6 @@ export async function developerUploadRequest(request: Request, operation: 'creat
         ...(error instanceof R2RequestError?{r2:error.diagnostic}:{})}
       try{(deps.log??(event=>console.error(JSON.stringify(event))))(entry)}catch{/* Diagnostics cannot change upload state or responses. */}
     }
-    return Response.json({error:{code:safe.code}},{status:safe.status,headers})
+    return Response.json({error:{code:safe.code,...(safe.code==='zip_required'?{message:ZIP_REQUIRED_MESSAGE}:{})}},{status:safe.status,headers})
   }
 }

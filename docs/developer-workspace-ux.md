@@ -9,7 +9,7 @@ L’accès principal se trouve dans « Mon compte », sur ordinateur et dans le 
 | Vue d’ensemble | Nombre de projets, visibilité actuelle, corrections, brouillons à reprendre et derniers dépôts |
 | Mes jeux | Bibliothèque visuelle, recherche et filtre de statut, liens vers les fiches permanentes |
 | Fiche du jeu | Visibilité séparée des décisions, versions exactes, motifs, historique repliable et actions de correction existantes |
-| Mes soumissions | Suivi ZIP ou URL, filtres de revue, prochaine action et accès au diagnostic ; identifiants secondaires repliés |
+| Mes soumissions | Suivi ZIP et historique URL, filtres de revue, prochaine action et accès au diagnostic ; identifiants secondaires repliés |
 | Statistiques | Totaux actuels par jeu, sélection du jeu, période des dépôts et répartition mensuelle des dépôts datés |
 | Ressources | Préparation, intégration facultative du SDK, tests, documentation et support développeur |
 | Diagnostic du build | État de la tentative, diagnostic et prévisualisation privée existante, sans modification des permissions du lecteur |
@@ -48,7 +48,7 @@ Les flags de notification restent à `0`. L’interface ne promet ni activation 
 
 Les captures sont enregistrées dans `.distribution/developer-ux/`, ignoré par Git : chaque écran existe en 1440 px et 390 px, avec des captures supplémentaires pour l’état non confirmé et les révisions externes. Les contrôles couvrent les débordements, la navigation clavier du compte, les filtres, la confirmation avant correction, les liens exacts, les états anonymes et refusés, ainsi que l’absence de montage implicite d’une iframe externe.
 
-Les tests existants du workspace vérifient l’identité serveur et les corrections ; ceux des soumissions couvrent toujours les formulaires ZIP et URL. Le test navigateur du ZIP distribué par le SDK est ignoré lorsque son artefact externe n’est pas fourni : cet état n’est pas un succès.
+Les tests existants du workspace vérifient l’identité serveur et les corrections ; ceux des soumissions couvrent toujours les formulaires ZIP et le rejet des dépôts URL. Le test navigateur du ZIP distribué par le SDK est ignoré lorsque son artefact externe n’est pas fourni : cet état n’est pas un succès.
 
 Aucune migration ni configuration supplémentaire n’est nécessaire. Aucun commit, push, déploiement, envoi réel ou activation de notifications n’a été effectué.
 

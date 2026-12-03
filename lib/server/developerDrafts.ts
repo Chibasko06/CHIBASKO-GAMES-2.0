@@ -1,3 +1,4 @@
+import {requireZipSubmission,ZIP_REQUIRED_MESSAGE} from '../game-distribution/creator-publication'
 import {isCompatibilityDeclaration} from '@/lib/gameCompatibility'
 import 'server-only'
 import {authenticateDeveloper} from './developerIdentity'
@@ -33,7 +34,7 @@ export async function developerDraftRequest(request:Request,deps=defaults){
    if(!Number.isInteger(offset)||offset<0||offset>100000)throw new UploadError('invalid_request')
    return Response.json({data:await db.call('distribution_developer_drafts',{p_actor:actor,p_game:game,p_offset:offset}),maxArchiveBytes:UPLOAD_POLICY.maxArchiveBytes},{headers})
   }
-  const body=await readJsonObject(request,65536);assertUploadId(String(body.gameId))
+  const body=await readJsonObject(request,65536);requireZipSubmission(body);assertUploadId(String(body.gameId))
   let result:unknown
   if(body.action==='save'){
    if(Object.keys(body).some(k=>!['action','gameId','revision','metadata','version'].includes(k))||!Number.isSafeInteger(body.revision)||Number(body.revision)<0||typeof body.version!=='string'||body.version.length>64)throw new UploadError('invalid_request')
@@ -56,6 +57,6 @@ export async function developerDraftRequest(request:Request,deps=defaults){
  }catch(error){
   const safe=error instanceof UploadError?error:error instanceof InputError?new UploadError('invalid_request',error.status):new UploadError('service_unavailable',503)
   if(safe.status>=500)try{(deps.log??(value=>console.error(JSON.stringify(value))))({event:'developer_draft_failed',requestId,status:safe.status,code:safe.code})}catch{}
-  return Response.json({error:{code:safe.code}},{status:safe.status,headers})
+  return Response.json({error:{code:safe.code,...(safe.code==='zip_required'?{message:ZIP_REQUIRED_MESSAGE}:{})}},{status:safe.status,headers})
  }
 }

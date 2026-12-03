@@ -38,7 +38,7 @@ test('connected form exposes game reservation, ZIP and editorial separation; sub
  assert.match(html,/role="tablist"/);assert.match(html,/Publier un nouveau jeu/);assert.match(html,/Mettre à jour un jeu existant/)
  for(const field of ['Développeur / studio','Date de sortie','Appareils compatibles','Technologie','image de couverture','Version du build'])assert.ok(editor.includes(field))
  assert.doesNotMatch(html,/Jeu géré|<option value="">Nouveau jeu|Provider|GameMonetize/)
- assert.doesNotMatch(html,/fixture-token|service_role|staging_key/)
+ assert.doesNotMatch(html,/fixture-token|service_role|staging_key/);assert.doesNotMatch(html+editor,/Fournir une URL HTTPS|URL HTTPS du jeu|name="hosting"|Soumettre URL/);assert.match(editor,/chibasko.json/)
  assert.match(renderToStaticMarkup(createElement(Submissions)),/Mes soumissions/)
 })
 
