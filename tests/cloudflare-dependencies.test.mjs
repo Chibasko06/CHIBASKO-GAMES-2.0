@@ -20,7 +20,7 @@ async function withServer(handler, run) {
 }
 
 test('Undici conserve la vérification d’intégrité des réponses', async () => {
-  const body = 'Chibasko Games — réponse locale'
+  const body = 'Chibasko Games - réponse locale'
   const integrity = 'sha256-' + createHash('sha256').update(body).digest('base64')
   await withServer((request, response) => response.end(body), async origin => {
     assert.equal(await (await fetch(origin, {integrity})).text(), body)

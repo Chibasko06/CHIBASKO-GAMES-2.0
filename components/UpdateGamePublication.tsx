@@ -38,7 +38,7 @@ export default function UpdateGamePublication({actor,token}:{actor:string;token:
  }
  useEffect(()=>{if(error)document.getElementById('update-error')?.focus()},[error])
  const button='rounded-lg border border-cyan-700 px-4 py-2 disabled:opacity-40'
- if(done)return <FormFeedback tone="success" title="Dépôt reçu — en attente de revue"><Link href={'/developer/games/'+game}>Ouvrir le dossier du jeu</Link></FormFeedback>
+ if(done)return <FormFeedback tone="success" title="Dépôt reçu - en attente de revue"><Link href={'/developer/games/'+game}>Ouvrir le dossier du jeu</Link></FormFeedback>
  return <form className="space-y-5" onSubmit={event=>{event.preventDefault();void send()}}>
    <fieldset disabled={busy||!!draft?.uploadId||!!received} className="space-y-4"><legend className="text-xl">Version d’un jeu existant</legend><ManagedGamePicker games={games} value={game} loading={loading} onChange={value=>{setGame(value);if(draft&&!draft.uploadId){setDraft(null);try{sessionStorage.removeItem(key)}catch{}}clearError()}}/>
    <div className="flex gap-3"><button type="button" className={button} disabled={!offset} onClick={()=>setOffset(value=>Math.max(0,value-50))}>Jeux précédents</button><button type="button" className={button} disabled={games.length<50} onClick={()=>setOffset(value=>value+50)}>Jeux suivants</button></div></fieldset>

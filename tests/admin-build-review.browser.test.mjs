@@ -90,13 +90,13 @@ try{
  await test('Chrome : un seul état d’intégration, détails séparés et vérification avant publication',async()=>{
   row={...initial(),technicalStatus:'completed',versionStatus:'draft',gameVersionId:game,manifest:{integration:{mode:'sdk'},capabilities:{local:{players:{min:1,max:1}}}},integration:{declaredMode:'sdk',declaredVersion:'0.4.2',scan:{signals:true,complete:true,bytes:100},observation:null}};actions=[]
   const page=await browser.newPage({viewport:{width:390,height:844}});await page.goto(origin)
-  await page.getByText('Intégration : Indéterminée — initialisation SDK non observée',{exact:true}).waitFor()
+  await page.getByText('Intégration : Indéterminée - initialisation SDK non observée',{exact:true}).waitFor()
   assert.equal(await page.getByRole('button',{name:'Accepter et activer le build',exact:true}).isDisabled(),true)
   await page.getByText('Détails de l’intégration',{exact:true}).click();await page.getByText('Version déclarée : 0.4.2, non attestée.',{exact:true}).waitFor()
   row.integration.observation={mode:'sdk',protocol:2,at:'2026-11-10T12:00:00Z'};await page.reload()
-  await page.getByText('Intégration : SDK Chibasko Games — dialogue confirmé, version indéterminée',{exact:true}).waitFor()
+  await page.getByText('Intégration : SDK Chibasko Games - dialogue confirmé, version indéterminée',{exact:true}).waitFor()
   row.integration={declaredMode:'classic',declaredVersion:null,scan:{signals:false,complete:true,bytes:100},observation:{mode:'classic',protocol:null,at:'2026-11-10T12:00:00Z'}};row.manifest.integration.mode='classic';await page.reload()
-  await page.getByText('Intégration : HTML5 classique — chargement observé, sans SDK requis',{exact:true}).waitFor()
+  await page.getByText('Intégration : HTML5 classique - chargement observé, sans SDK requis',{exact:true}).waitFor()
   if(styles)assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
   await page.close()
  })
@@ -170,7 +170,7 @@ try{
   await page.getByRole('button',{name:'Archiver',exact:true}).click();await page.getByLabel('Motif de l’archivage',{exact:false}).fill('Dossier clos.')
   await page.getByRole('button',{name:'Confirmer l’archivage',exact:true}).click();await page.getByText('Archivé',{exact:true}).waitFor();assert.equal(actions[1].action,'archive')
   await page.goto(origin+'/list');await page.getByRole('heading',{name:'Soumissions',exact:true}).waitFor();assert.equal(legacyCalls,0)
-  await page.getByText('Archives — propositions sans build',{exact:true}).click();await page.getByText('Historical fixture · En attente',{exact:true}).waitFor()
+  await page.getByText('Archives - propositions sans build',{exact:true}).click();await page.getByText('Historical fixture · En attente',{exact:true}).waitFor()
   assert.ok(!(await page.locator('body').innerText()).includes('Linked editorial entry'));assert.equal(legacyCalls,1);await page.close()
  })
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve))}

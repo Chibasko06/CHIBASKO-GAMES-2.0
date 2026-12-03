@@ -10,7 +10,7 @@ export type Activity={id:string;gameId:string;title:string;createdAt:string;vers
 const date=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Paris'})
 const time=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})
 export function developerDate(value:string|null|undefined,withTime=false){return value&&Number.isFinite(Date.parse(value))?(withTime?time:date).format(new Date(value)):'Date non renseignée'}
-export function developerNumber(value:unknown){return typeof value==='number'&&Number.isFinite(value)&&value>=0?value.toLocaleString('fr-FR'):'—'}
+export function developerNumber(value:unknown){return typeof value==='number'&&Number.isFinite(value)&&value>=0?value.toLocaleString('fr-FR'):'-'}
 export function buildStatus(value:ReviewSummary):{label:string;tone:Tone}{
  const label=value.decision==='published'?'Version acceptée':reviewLabel(value)
  return {label,tone:label==='Correction demandée'?'warning':/échouée|Refusé|expirée/.test(label)?'danger':/acceptée|réussie/.test(label)?'success':/cours|attente/.test(label)?'info':'neutral'}

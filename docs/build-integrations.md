@@ -100,10 +100,10 @@ L'administration affiche une seule synthèse et des détails repliés :
 
 | État | Preuve disponible | Limite |
 |---|---|---|
-| HTML5 classique — déclaré, test non effectué | Manifeste valide avec `mode=classic` | Le jeu n'a pas été testé |
-| HTML5 classique — chargement observé, sans SDK requis | Document chargé dans le lecteur classique pendant une session de revue | Pas une preuve d'absence de code SDK ni de fonctionnement complet |
-| SDK Chibasko Games — dialogue confirmé, version indéterminée | HELLO/INIT/READY valide lié à la bonne iframe et à la session courante | Protocole opérationnel, pas attestation du package npm |
-| Indéterminée — initialisation SDK non observée | Pas d'observation persistée | Ni présence ni absence démontrée |
+| HTML5 classique - déclaré, test non effectué | Manifeste valide avec `mode=classic` | Le jeu n'a pas été testé |
+| HTML5 classique - chargement observé, sans SDK requis | Document chargé dans le lecteur classique pendant une session de revue | Pas une preuve d'absence de code SDK ni de fonctionnement complet |
+| SDK Chibasko Games - dialogue confirmé, version indéterminée | HELLO/INIT/READY valide lié à la bonne iframe et à la session courante | Protocole opérationnel, pas attestation du package npm |
+| Indéterminée - initialisation SDK non observée | Pas d'observation persistée | Ni présence ni absence démontrée |
 
 L'analyse statique conserve uniquement des booléens et un nombre d'octets. Elle
 examine au plus 1 Mio par fichier HTML/JS et 8 Mio par archive, en flux, sans

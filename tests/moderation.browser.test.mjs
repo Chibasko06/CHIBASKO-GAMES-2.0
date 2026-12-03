@@ -44,7 +44,7 @@ for(const guest of [false,true])test('signalement '+(guest?'invité avec défi':
  const x=await fixture({guest});try{
   await x.page.getByLabel('Motif',{exact:true}).selectOption('spam');await x.page.getByLabel('Description et emplacement précis').fill('Le joueur envoie des messages de spam repetes dans le service.')
   if(guest){await x.page.getByLabel('Nom ou dénomination').fill('Invité de test');await x.page.getByLabel('E-mail de contact').fill('guest@example.test')}
-  await x.page.getByRole('button',{name:'Envoyer le signalement'}).click();await x.page.getByText('Signalement reçu — dossier #42').waitFor()
+  await x.page.getByRole('button',{name:'Envoyer le signalement'}).click();await x.page.getByText('Signalement reçu - dossier #42').waitFor()
   assert.equal(x.calls.length,1);assert.equal(x.calls[0].target,id(2));assert.equal(guest?x.calls[0].botToken==='fixture-bot-token':x.calls[0].contactEmail==='',true)
   assert.ok(await x.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  }finally{await x.context.close()}
@@ -54,7 +54,7 @@ test('notification illicite : bonne foi explicite et exception sans coordonnées
   await x.page.getByLabel('Motif',{exact:true}).selectOption('illegal');await x.page.getByLabel('Description et emplacement précis').fill('Description precise du contenu signale et de son emplacement.')
   await x.page.getByLabel(/Je crois de bonne foi/).check();await x.page.getByLabel(/Signalement relatif à des abus/).check()
   assert.equal(await x.page.getByLabel('E-mail de contact').count(),0)
-  await x.page.getByRole('button',{name:'Envoyer le signalement'}).click();await x.page.getByText('Signalement reçu — dossier #42').waitFor();assert.equal(x.calls[0].sensitiveException,true);assert.equal(x.calls[0].contactEmail,'')
+  await x.page.getByRole('button',{name:'Envoyer le signalement'}).click();await x.page.getByText('Signalement reçu - dossier #42').waitFor();assert.equal(x.calls[0].sensitiveException,true);assert.equal(x.calls[0].contactEmail,'')
  }finally{await x.context.close()}
 })
 for(const width of [390,768,1366])test('modération administrative à '+width+'px : recherche, détail, historique et aucune sanction',async()=>{
@@ -75,7 +75,7 @@ for(const menu of ['profile','game'])test('menu réel '+menu+' : signalement acc
   await x.page.getByLabel(menu==='game'?'Partager ce jeu':'Actions pour @joueur-bloque').click()
   await x.page.getByRole('button',{name:menu==='game'?'Signaler le jeu':'Signaler le joueur',exact:true}).click()
   const dialog=x.page.getByRole('dialog');await dialog.waitFor();await dialog.getByLabel('Description et emplacement précis').fill('Description du signalement depuis le menu reel du site.')
-  await dialog.getByRole('button',{name:'Envoyer le signalement'}).click();await dialog.getByText('Signalement reçu — dossier #42').waitFor()
+  await dialog.getByRole('button',{name:'Envoyer le signalement'}).click();await dialog.getByText('Signalement reçu - dossier #42').waitFor()
   assert.equal(x.calls[0].kind,menu==='game'?'game':'player')
   await x.page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'})
  }finally{await x.context.close()}

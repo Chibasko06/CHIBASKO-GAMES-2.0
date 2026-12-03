@@ -1,10 +1,12 @@
 import {adminMailSenders,type MailSender} from './adminMail'
 import {automaticEmailSender,brandedEmail} from './brandedEmail'
 import {developersEmail} from './siteContacts'
+import {editorialText} from './editorialText'
 import type {DeveloperContact} from './game-distribution/developer-profile'
 
 export function adminEmailMessage(sender:MailSender,recipient:string,subject:string,text:string) {
   const identity=adminMailSenders[sender]
+  subject=editorialText(subject);text=editorialText(text)
   return {from:identity.label+' <'+identity.address+'>',to:[recipient],reply_to:identity.address,
     subject,...brandedEmail({identity:sender,subject,text})}
 }
@@ -27,7 +29,7 @@ export function submissionEmailMessage(job:SubmissionEmailData,from:string,to:st
     if(!Object.hasOwn(titles,n.event)||typeof n.gameId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(n.gameId)||typeof n.recipient!=='string'||!/^[^\s@<>]+@[^\s@<>]+[.][^\s@<>]+$/.test(n.recipient))throw Error('invalid_notification')
     const url=new URL('/developer/games/'+encodeURIComponent(n.gameId),site||'https://chibaskogames.fr')
     if(url.origin!=='https://chibaskogames.fr'||url.username||url.password)throw Error('invalid_site_configuration')
-    const subject='Chibasko Games — '+(n.event==='received'&&job.kind==='update'?'Nouvelle version reçue':titles[n.event])
+    const subject='Chibasko Games - '+(n.event==='received'&&job.kind==='update'?'Nouvelle version reçue':titles[n.event])
     const text=[titles[n.event],'Jeu : '+job.title,job.externalRevisionId?'Révision URL : '+job.externalRevisionId:'Version : '+job.version,
       job.kind==='update'?'Mise à jour de votre jeu.':'',n.reason??'',
       n.event==='received'?'Votre dépôt a été enregistré. La revue reste manuelle.':n.event==='accepted'?'La version est acceptée. Sa visibilité publique reste une étape distincte.':n.event==='correction'?'Ouvrez le dossier pour préparer une correction. Les versions précédentes sont conservées.':'',url.href].filter(Boolean).join('\n\n')

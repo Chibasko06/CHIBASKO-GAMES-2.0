@@ -1,14 +1,16 @@
+import {editorialText} from './editorialText'
 const site = 'https://chibaskogames.fr'
 const legacyLogo = site + '/chibaskogames-logo.png'
 export const emailLogo = site + '/chibaskogames-email-logo-v2.png'
 
 export function automaticEmailSender(configured:string) {
-  return configured.includes('<')?configured:`Chibasko Games <${configured}>`
+  const address=configured.lastIndexOf('<')
+  return address>=0?editorialText(configured.slice(0,address)).trimEnd()+' '+configured.slice(address):`Chibasko Games <${configured}>`
 }
 
 const identities = {
-  contact: {service:'Contact & Assistance',signature:'Équipe Chibasko Games — Contact & Assistance'},
-  developers: {service:'Relations Développeurs',signature:'Équipe Chibasko Games — Relations Développeurs'},
+  contact: {service:'Contact & Assistance',signature:'Équipe Chibasko Games - Contact & Assistance'},
+  developers: {service:'Relations Développeurs',signature:'Équipe Chibasko Games - Relations Développeurs'},
   noreply: {service:'Notification automatique',signature:'Équipe Chibasko Games'},
 } as const
 

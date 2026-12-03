@@ -17,12 +17,12 @@ npx @chibaskogames/cli validate mon-jeu.zip --game 11111111-1111-4111-8111-11111
 Sans ce contexte, le CLI vérifie le manifeste et les fichiers, mais ne compare
 pas l’identifiant et la version à ceux d’un brouillon.
 
-- **Manifeste absent** — téléchargez `chibasko.json` depuis votre brouillon
+- **Manifeste absent** - téléchargez `chibasko.json` depuis votre brouillon
   sur [Publier un jeu](https://chibaskogames.fr/publier-un-jeu) et placez-le à la racine du ZIP.
-- **Manifeste invalide** — corrigez le champ indiqué et reconstruisez le ZIP.
-- **Fichier interdit** — retirez les fichiers de configuration d’hébergement
+- **Manifeste invalide** - corrigez le champ indiqué et reconstruisez le ZIP.
+- **Fichier interdit** - retirez les fichiers de configuration d’hébergement
   tels que `_headers`. Vérifiez les besoins de votre jeu dans le lecteur.
-- **Entrée HTML absente** — vérifiez le chemin et la casse du nom dans le ZIP.
+- **Entrée HTML absente** - vérifiez le chemin et la casse du nom dans le ZIP.
 
 Le CLI lit les fichiers dans un processus borné. Il ne lance pas le jeu et
 n’envoie ni l’archive ni son contenu à Chibasko Games. Prévoir de la place

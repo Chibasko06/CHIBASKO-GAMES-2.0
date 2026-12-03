@@ -1,8 +1,8 @@
 import {contactEmail,developersEmail} from './siteContacts'
 
 export const adminMailSenders = {
-  contact: {address:contactEmail, label:'Chibasko Games — Contact'},
-  developers: {address:developersEmail, label:'Chibasko Games — Developers'},
+  contact: {address:contactEmail, label:'Chibasko Games - Contact'},
+  developers: {address:developersEmail, label:'Chibasko Games - Developers'},
 } as const
 
 export type MailSender = keyof typeof adminMailSenders

@@ -20,7 +20,7 @@ export default function GameLauncher({title,developerName,coverUrl,actions,onPla
         <h2 title={title}>{title}</h2>
         {developerName?.trim()?<p className={styles.developer} title={developerName.trim()}>Par {developerName.trim()}</p>:null}
         <div className={styles.modes}>
-          {actions.map(action=><button key={action.id} type="button" className={styles.modeButton} disabled={!action.available} title={action.description?`${action.label} — ${action.description}`:action.label} onClick={()=>onPlay(action.id)}><strong>{action.label}</strong>{action.description && <span>{action.description}</span>}</button>)}
+          {actions.map(action=><button key={action.id} type="button" className={styles.modeButton} disabled={!action.available} title={action.description?`${action.label} - ${action.description}`:action.label} onClick={()=>onPlay(action.id)}><strong>{action.label}</strong>{action.description && <span>{action.description}</span>}</button>)}
         </div>
         {!actions.some(action=>action.available) && <p role="status" className={styles.unavailable}>Jeu temporairement indisponible</p>}
       </div>

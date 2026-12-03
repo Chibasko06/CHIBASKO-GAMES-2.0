@@ -51,7 +51,7 @@ for(const [sender,label] of [['contact','Contact'],['developers','Developers']])
  assert.ok((await Promise.all(results.map(result=>result.json()))).some(x=>x.status==='accepted'))
  assert.equal(f.messages.length,1)
  const {body:raw,headers}=f.messages[0],mail=JSON.parse(raw)
- assert.equal(mail.from,'Chibasko Games — '+label+' <'+sender+'@chibaskogames.fr>')
+ assert.equal(mail.from,'Chibasko Games - '+label+' <'+sender+'@chibaskogames.fr>')
  assert.equal(mail.reply_to,sender+'@chibaskogames.fr')
  assert.deepEqual(mail.to,[input.recipient])
  const preview=brandedEmail({identity:sender,subject:input.subject,text:input.text})
@@ -64,8 +64,8 @@ for(const [sender,label] of [['contact','Contact'],['developers','Developers']])
 })
 test('shared template preserves French text, line breaks and the three identities',()=>{
  for(const [identity,signature] of [
-  ['contact','Équipe Chibasko Games — Contact & Assistance'],
-  ['developers','Équipe Chibasko Games — Relations Développeurs'],
+  ['contact','Équipe Chibasko Games - Contact & Assistance'],
+  ['developers','Équipe Chibasko Games - Relations Développeurs'],
   ['noreply','Équipe Chibasko Games'],
  ]){
   const message=brandedEmail({identity,subject:'Réponse <test>',text:'Élodie\nSuite\n\nAutre paragraphe',automatic:identity==='noreply'?'no-reply':undefined})

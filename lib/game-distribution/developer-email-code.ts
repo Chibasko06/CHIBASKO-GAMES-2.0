@@ -15,7 +15,7 @@ const aad=(b:VerificationBinding)=>encoder.encode('developer-email/v1/'+b.actor+
 async function aes(secret:string|undefined){return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',encoder.encode('developer-email/encryption/v1/'+decoder.decode(keyBytes(secret)))),{name:'AES-GCM'},false,['encrypt','decrypt'])}
 export function developerVerificationMessage(email:string,code:string,from:string){
  if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)||!/^\d{6}$/.test(code))throw Error('invalid_verification_message')
- const subject='Chibasko Games — Vérifiez votre adresse professionnelle'
+ const subject='Chibasko Games - Vérifiez votre adresse professionnelle'
  const text=['Vérification de votre adresse professionnelle','Votre code : '+code,'Ce code est valable 10 minutes et permet de confirmer l’adresse de votre profil développeur. Ne le partagez pas.','Retournez dans Mon profil développeur pour le saisir.','Si vous n’avez pas demandé ce code, ignorez ce message.'].join('\n\n')
  return {from:automaticEmailSender(from),to:[email],subject,...brandedEmail({identity:'developers',subject,text,code,automatic:'no-reply'})}
 }

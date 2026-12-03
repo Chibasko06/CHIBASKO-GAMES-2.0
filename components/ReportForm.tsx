@@ -39,7 +39,7 @@ export default function ReportForm({kind,target='',editable=false,siteKey}:{kind
   }catch(cause){if(active.current){setError(cause instanceof Error?cause.message:'Réception non confirmée. Réessaie avec les mêmes informations.');setUncertain(true)}}
   finally{lock.current=false;if(active.current)setBusy(false)}
  }
- if(receipt!==null)return <div role="status" className="rounded-xl border border-cyan-800 p-5"><h3 className="font-semibold">Signalement reçu — dossier #{receipt}</h3><p className="mt-2 text-sm text-zinc-300">L’équipe Chibasko Games examinera ce dossier. Aucun retrait ou sanction n’est automatique.</p>{category==='illegal'&&email&&<p className="mt-2 text-sm">Un accusé de réception et la décision seront adressés aux coordonnées indiquées.</p>}</div>
+ if(receipt!==null)return <div role="status" className="rounded-xl border border-cyan-800 p-5"><h3 className="font-semibold">Signalement reçu - dossier #{receipt}</h3><p className="mt-2 text-sm text-zinc-300">L’équipe Chibasko Games examinera ce dossier. Aucun retrait ou sanction n’est automatique.</p>{category==='illegal'&&email&&<p className="mt-2 text-sm">Un accusé de réception et la décision seront adressés aux coordonnées indiquées.</p>}</div>
  return <form onSubmit={submit} className="space-y-4" aria-busy={busy}>
   <p className="text-sm text-zinc-400">Décris les faits et leur emplacement exact. N’envoie aucune pièce d’identité, image sensible, mot de passe ou donnée personnelle inutile.</p>
   <fieldset disabled={busy||uncertain} className="space-y-4 disabled:opacity-70">

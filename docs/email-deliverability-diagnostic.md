@@ -11,7 +11,7 @@ Les essais comparent deux messages contemporains sur chaque filtre. Le résultat
 | HTML | `brandedEmail`, identité Contact ou Developers | `brandedEmail`, identité automatique | Identique au ZIP, avec lien de revue différent |
 | Texte | Texte saisi, signature, lien du site | Informations de dépôt, version, contact développeur et lien privé | Identifiant de révision à la place de la version |
 | Objet | Saisi dans l’administration | « Nouvelle soumission de jeu sur Chibasko Games » | Même objet |
-| From | « Chibasko Games — Contact » ou « Chibasko Games — Developers » | `RESEND_FROM_EMAIL`, actuellement « Chibasko Games <noreply@chibaskogames.fr> » | Identique au ZIP |
+| From | « Chibasko Games - Contact » ou « Chibasko Games - Developers » | `RESEND_FROM_EMAIL`, actuellement « Chibasko Games <noreply@chibaskogames.fr> » | Identique au ZIP |
 | Reply-To | Adresse professionnelle sélectionnée | Absent pour les nouvelles notifications internes | Identique au ZIP |
 | Destinataire réel | Adresse saisie | `GAME_SUBMISSION_NOTIFY_EMAIL`, actuellement developers@ | Identique au ZIP |
 | Requête | POST JSON vers `https://api.resend.com/emails` | Même endpoint et méthode | Identique au ZIP |
@@ -49,18 +49,18 @@ Ouvrir le `message.html` indiqué pour examiner le rendu avant un essai. Le pass
 Pour A et B, ouvrir une nouvelle analyse Mail-Tester et recopier l’adresse temporaire fournie pour chaque essai.
 
 ```powershell
-# A — administratif vers Mail-Tester
+# A - administratif vers Mail-Tester
 $mailTesterA = Read-Host 'Adresse Mail-Tester pour le test A'
 npm run diagnose:email -- --type admin --sender developers --to "$mailTesterA" --send
 
-# B — soumission vers une autre adresse Mail-Tester
+# B - soumission vers une autre adresse Mail-Tester
 $mailTesterB = Read-Host 'Nouvelle adresse Mail-Tester pour le test B'
 npm run diagnose:email -- --type submission --mode classic --to "$mailTesterB" --send
 
-# C — administratif vers LWS
+# C - administratif vers LWS
 npm run diagnose:email -- --type admin --sender developers --to developers@chibaskogames.fr --send
 
-# D — soumission vers LWS
+# D - soumission vers LWS
 npm run diagnose:email -- --type submission --mode classic --to developers@chibaskogames.fr --send
 ```
 

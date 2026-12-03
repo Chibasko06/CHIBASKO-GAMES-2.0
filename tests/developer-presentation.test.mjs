@@ -10,7 +10,7 @@ test('French dates use Paris time, including month boundaries, without leaking I
  assert.equal(developerDate('2026-11-23T23:30:00Z'),'24 novembre 2026')
  assert.match(developerDate('2026-11-23T23:30:00Z',true),/24 nov.*2026.*00:30/)
  for(const value of [null,undefined,'wrong'])assert.equal(developerDate(value),'Date non renseignée')
- assert.equal(developerNumber(NaN),'—');assert.equal(developerNumber(undefined),'—')
+ assert.equal(developerNumber(NaN),'-');assert.equal(developerNumber(undefined),'-')
 })
 test('accepted versions, public games, corrections and external reviews remain distinct',()=>{
  assert.equal(buildStatus({decision:'published',technicalStatus:'completed',versionStatus:'published',reason:null}).label,'Version acceptée')

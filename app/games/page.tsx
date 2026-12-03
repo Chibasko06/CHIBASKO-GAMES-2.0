@@ -27,7 +27,7 @@ export async function generateMetadata({searchParams}:Props):Promise<Metadata>{
   const category=categories.find(category=>category.slug===query.category)
   let metadata=category?categoryMetadata(category):catalogueMetadata
   const page=pageNumber(query.page)
-  if(page>1){const path='/games?'+new URLSearchParams({...category?{category:category.slug}:{},page:String(page)});metadata=buildPageMetadata({title:String(metadata.title)+` — Page ${page}`,description:String(metadata.description),path})}
+  if(page>1){const path='/games?'+new URLSearchParams({...category?{category:category.slug}:{},page:String(page)});metadata=buildPageMetadata({title:String(metadata.title)+` - Page ${page}`,description:String(metadata.description),path})}
   const emptyCategory=category && (await getCatalogue(parameters(query))).total===0
   // Search results and arbitrary filter combinations are not category landing pages.
   return emptyCategory || Object.entries(query).some(([key])=>['search','type','device','sort'].includes(key)) || (query.category && query.category!=='all' && !category)

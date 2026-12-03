@@ -57,15 +57,15 @@ async function fixture(width=390,path='/admin/moderation?target='+id(2)+'&kind=p
 }
 for(const width of [390,768,1366])test('mesure administrative responsive à '+width+'px : justification et confirmation',async()=>{
  const x=await fixture(width);try{
-  await x.page.getByRole('button',{name:'Prendre une mesure — faits nouveaux ou réexamen',exact:true}).click();await x.page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Mesure');await x.page.getByLabel('Mesure',{exact:true}).selectOption('suspend');await x.page.getByLabel('Durée',{exact:true}).selectOption('168');await x.page.getByLabel('Motif communiqué à la personne concernée').fill('Suspension de fixture justifiee par des faits verifies.');await x.page.getByLabel('Note privée sur la mesure').fill('Note interne uniquement.')
+  await x.page.getByRole('button',{name:'Prendre une mesure - faits nouveaux ou réexamen',exact:true}).click();await x.page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Mesure');await x.page.getByLabel('Mesure',{exact:true}).selectOption('suspend');await x.page.getByLabel('Durée',{exact:true}).selectOption('168');await x.page.getByLabel('Motif communiqué à la personne concernée').fill('Suspension de fixture justifiee par des faits verifies.');await x.page.getByLabel('Note privée sur la mesure').fill('Note interne uniquement.')
   await x.page.getByLabel('Référence stable des faits').fill('incident-2026-a');await x.page.getByLabel('Description des faits nouveaux').fill('Incident distinct vérifié pendant la qualification du formulaire.');await x.page.getByRole('button',{name:'Confirmer la mesure'}).dblclick();await x.page.getByRole('link',{name:'Consulter l’historique de la mesure'}).waitFor();assert.equal(x.calls.length,1);assert.equal(x.calls[0].action,'suspend');assert.ok(x.calls[0].endsAt);assert.ok(x.calls[0].operationId);assert.equal(x.calls[0].factsKey,'incident-2026-a')
   assert.equal(await x.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
  }finally{await x.context.close()}
 })
 test('dépublication et restauration réutilisent le même formulaire et la version courante',async()=>{
  const x=await fixture(1366,'/admin/moderation?target='+id(2)+'&kind=game');try{
-  await x.page.getByRole('button',{name:'Prendre une mesure — faits nouveaux ou réexamen',exact:true}).click();await x.page.getByLabel('Motif communiqué à la personne concernée').fill('Retrait temporaire le temps de verifier les contenus.');await x.page.getByLabel('Référence stable des faits').fill('incident-jeu-1');await x.page.getByLabel('Description des faits nouveaux').fill('Contenu nouveau vérifié et justifiant le retrait temporaire.');await x.page.getByRole('button',{name:'Confirmer la mesure'}).click();await x.page.getByText(/Restriction active/).waitFor()
-  await x.page.getByRole('button',{name:'Prendre une mesure — faits nouveaux ou réexamen',exact:true}).click();await x.page.getByLabel('Mesure',{exact:true}).selectOption('restore');await x.page.getByLabel('Motif communiqué à la personne concernée').fill('Verification terminee, la publication est restauree.');await x.page.getByRole('button',{name:'Confirmer la mesure'}).click();await x.page.getByText('Aucune restriction active.').waitFor();assert.deepEqual(x.calls.map(call=>call.action),['unpublish','restore']);assert.equal(x.calls[1].version,1)
+  await x.page.getByRole('button',{name:'Prendre une mesure - faits nouveaux ou réexamen',exact:true}).click();await x.page.getByLabel('Motif communiqué à la personne concernée').fill('Retrait temporaire le temps de verifier les contenus.');await x.page.getByLabel('Référence stable des faits').fill('incident-jeu-1');await x.page.getByLabel('Description des faits nouveaux').fill('Contenu nouveau vérifié et justifiant le retrait temporaire.');await x.page.getByRole('button',{name:'Confirmer la mesure'}).click();await x.page.getByText(/Restriction active/).waitFor()
+  await x.page.getByRole('button',{name:'Prendre une mesure - faits nouveaux ou réexamen',exact:true}).click();await x.page.getByLabel('Mesure',{exact:true}).selectOption('restore');await x.page.getByLabel('Motif communiqué à la personne concernée').fill('Verification terminee, la publication est restauree.');await x.page.getByRole('button',{name:'Confirmer la mesure'}).click();await x.page.getByText('Aucune restriction active.').waitFor();assert.deepEqual(x.calls.map(call=>call.action),['unpublish','restore']);assert.equal(x.calls[1].version,1)
  }finally{await x.context.close()}
 })
 test('compte restreint : motif, recours et déconnexion accessibles sans note privée',async()=>{
@@ -140,7 +140,7 @@ test('avertissement contesté : acceptation et retrait sont explicitement distin
 })
 test('mêmes faits clos : confirmation interdite avant réouverture motivée',async()=>{
  const x=await fixture(1366,'/admin/moderation?target='+id(2)+'&kind=player&closed-facts');try{
-  await x.page.getByRole('button',{name:'Prendre une mesure — faits nouveaux ou réexamen',exact:true}).click()
+  await x.page.getByRole('button',{name:'Prendre une mesure - faits nouveaux ou réexamen',exact:true}).click()
   await x.page.getByLabel('Affaire',{exact:true}).selectOption(id(7))
   await x.page.getByText('Nouvelle mesure bloquée sur cette révision.',{exact:false}).waitFor()
   assert.equal(await x.page.getByRole('button',{name:'Confirmer la mesure'}).isDisabled(),true)
@@ -157,7 +157,7 @@ test('mêmes faits clos : confirmation interdite avant réouverture motivée',as
 test('pagination des affaires : une ancienne sélection ne devient pas implicitement des faits nouveaux',async()=>{
  const x=await fixture(390);try{
   await x.context.route('**/api/admin/moderation/facts?*',route=>{const older=new URL(route.request().url()).searchParams.has('before');return route.fulfill({json:{data:{items:[{id:id(older?8:7),reference:older?'affaire-ancienne':'affaire-recente',summary:'Faits disponibles pour un examen administratif explicite.',revision:1,state:'open',decided:false,created_at:'2026-11-03T12:00:00Z'}],hasMore:!older}}})})
-  await x.page.getByRole('button',{name:'Prendre une mesure — faits nouveaux ou réexamen',exact:true}).click()
+  await x.page.getByRole('button',{name:'Prendre une mesure - faits nouveaux ou réexamen',exact:true}).click()
   await x.page.getByLabel('Référence stable des faits').fill('brouillon-faits-distincts')
   await x.page.getByLabel('Description des faits nouveaux').fill('Description saisie avant de sélectionner une affaire existante.')
   await x.page.getByLabel('Affaire',{exact:true}).selectOption(id(7))

@@ -1,6 +1,6 @@
 # Projet de conditions de publication développeur
 
-**Brouillon de travail — à valider juridiquement avant publication et acceptation.
+**Brouillon de travail - à valider juridiquement avant publication et acceptation.
 Ce document n’est pas un contrat actuellement accepté par les développeurs.**
 
 ## Objet et droits conservés

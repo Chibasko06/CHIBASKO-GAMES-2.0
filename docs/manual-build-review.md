@@ -77,7 +77,7 @@ manifeste, commande, association historique et historique détaillé. Ces donné
 ne sont plus mêlées aux informations éditoriales principales.
 
 L'ancien panneau de propositions est retiré de `/admin`. Les demandes sans ZIP
-restent accessibles sous « Archives — propositions sans build » dans
+restent accessibles sous « Archives - propositions sans build » dans
 `/admin/game-builds`, avec leurs notes et opérations historiques. Les propositions
 déjà liées à un upload n'y apparaissent pas : leur revue passe par le dossier de
 publication. Aucun endpoint ni donnée historique n'est supprimé.

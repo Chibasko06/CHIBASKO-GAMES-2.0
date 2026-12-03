@@ -159,7 +159,7 @@ export default function GamesCatalog({
 
         <div className="flex flex-wrap items-center gap-3 text-sm text-zinc-400">
           <span>
-            {total} jeu{total > 1 ? 'x' : ''} — page {page}{pending?' — Chargement…':''}
+            {total} jeu{total > 1 ? 'x' : ''} - page {page}{pending?' - Chargement…':''}
           </span>
           {selectedCategory !== 'all' ? (
             <span className="border border-cyan-900 px-2 py-1 text-xs uppercase tracking-[0.2em] text-cyan-300">

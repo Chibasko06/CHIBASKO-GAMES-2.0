@@ -6,9 +6,9 @@ Les réponses humaines partent des boîtes LWS `contact@chibaskogames.fr` et `de
 | --- | --- | --- |
 | Formulaire de contact | `CONTACT_NOTIFY_EMAIL` | Adresse saisie dans le formulaire et validée côté serveur |
 | Notification interne de dépôt ZIP classique, ZIP SDK ou URL | `GAME_SUBMISSION_NOTIFY_EMAIL` | Adresse de contact du profil développeur |
-| Alerte interne de modération | `CONTACT_NOTIFY_EMAIL` | — |
+| Alerte interne de modération | `CONTACT_NOTIFY_EMAIL` | - |
 | Accusé ou décision de modération invitant à reprendre contact | Personne concernée | `MODERATION_APPEAL_EMAIL`, ou l’adresse publique de contact par défaut |
-| Code de réinitialisation envoyé par le portail | Titulaire du compte | — |
+| Code de réinitialisation envoyé par le portail | Titulaire du compte | - |
 | Confirmation d’inscription Supabase Auth | Titulaire du compte | Réglage SMTP et modèles Supabase Auth |
 
 Déployer le portail et le Worker de maintenance avec le nouvel expéditeur avant d’appliquer `20261112000600_external_submission_notifications.sql`. Les deux versions de l’expéditeur continuent à traiter les dépôts ZIP. La migration ajoute à la file commune les révisions URL créées après son application. Les révisions déjà enregistrées restent consultables en administration, sans envoi rétroactif.

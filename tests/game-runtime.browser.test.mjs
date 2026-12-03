@@ -196,7 +196,7 @@ test('Navigateur : jeu classique sans SDK, commandes jouables et aucune attente 
  const x=await setup('solo','preview','normal',{width:390,height:844},false,'chibaskogames-play.fr','classic')
  try{const frame=await x.running();await frame.getByRole('button',{name:'Jouer',exact:true}).click();await frame.getByRole('button',{name:'Partie démarrée',exact:true}).waitFor();assert.deepEqual(await x.page.evaluate(()=>runtimeFixture.observations),[{mode:'classic',protocol:null}]);assert.equal((await x.page.getByRole('button',{name:'Ce jeu ne prend pas en charge le contrôle audio'}).count())>0,true)}finally{await x.context.close()}
 })
-for(const behavior of ['real-sdk','real-sdk-hidden'])test('Navigateur : SDK npm réel initialise le bridge — '+behavior,async()=>{
+for(const behavior of ['real-sdk','real-sdk-hidden'])test('Navigateur : SDK npm réel initialise le bridge - '+behavior,async()=>{
  const x=await setup('solo','preview',behavior,{width:1366,height:768},false,'chibaskogames-play.fr','sdk')
  try{const frame=await x.running();await frame.waitForFunction(()=>document.body.dataset.started==='yes');const observations=await x.page.evaluate(()=>runtimeFixture.observations);assert.equal(observations.length,1);assert.equal(observations[0].mode,'sdk');assert.ok([1,2].includes(observations[0].protocol))}finally{await x.context.close()}
 })

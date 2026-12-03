@@ -28,7 +28,7 @@ export default function AdminUserTable({ users, busy, actor, onEdit, onDelete }:
         </td>
         <td>
           <RoleBadges roles={user.roles} />{!user.roles?.admin && !user.roles?.developer && <span className="text-xs text-zinc-500">Membre</span>}</td>
-        <td className="text-xs text-zinc-400"><span className="admin-cell-label">Inscription : </span>{user.created_at ? new Date(user.created_at).toLocaleDateString('fr-FR') : '—'}</td>
+        <td className="text-xs text-zinc-400"><span className="admin-cell-label">Inscription : </span>{user.created_at ? new Date(user.created_at).toLocaleDateString('fr-FR') : '-'}</td>
         <td>
           <div className="flex flex-wrap gap-2">
             {<Link href={'/admin/moderation?view=measures&kind=player&target='+user.id} className="admin-action">Modération<span className="sr-only"> {user.username}</span></Link>}

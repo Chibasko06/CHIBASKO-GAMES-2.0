@@ -47,7 +47,7 @@ test('diagnostics use production builders and identical fictitious editorial tex
 test('production builder bundle has no DB, network, route or outbox dependency',async()=>{
  const result=await build({entryPoints:['lib/emailMessages.ts'],bundle:true,write:false,metafile:true,platform:'node',format:'esm'})
  assert.deepEqual(Object.keys(result.metafile.inputs).sort(),[
-  'lib/adminMail.ts','lib/brandedEmail.ts','lib/emailMessages.ts','lib/siteContacts.ts',
+  'lib/adminMail.ts','lib/brandedEmail.ts','lib/editorialText.ts','lib/emailMessages.ts','lib/siteContacts.ts',
  ])
  assert.doesNotMatch(result.outputFiles[0].text,/supabase|distribution_claim|distribution_prepare|process\.env|fetch\(/i)
 })

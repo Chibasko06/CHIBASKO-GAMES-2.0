@@ -4,10 +4,10 @@ import type {Tables} from '@/types/database'
 import {FormFeedback,HelpText} from '@/components/ui/FormFeedback'
 import {reviewButton} from './ReviewPrimitives'
 type LegacySubmission=Tables<'game_submissions'>&{build_upload_id?:string|null}
-const statuses:Record<string,string>={pending:'En attente',reviewing:'En cours de revue',accepted:'Retenue — ancienne proposition',rejected:'Refusée',archived:'Archivée'}
+const statuses:Record<string,string>={pending:'En attente',reviewing:'En cours de revue',accepted:'Retenue - ancienne proposition',rejected:'Refusée',archived:'Archivée'}
 export default function LegacySubmissions({token}:{token?:string}){
  const [open,setOpen]=useState(false)
- return <details className="rounded-2xl border border-zinc-800 p-5" onToggle={event=>setOpen(event.currentTarget.open)}><summary className="cursor-pointer font-medium text-zinc-300">Archives — propositions sans build</summary><HelpText>Les anciennes demandes sans ZIP sont conservées ici. Leur statut ne publie aucune version de jeu.</HelpText>{open&&token&&<LegacyList key={token} token={token}/>}</details>
+ return <details className="rounded-2xl border border-zinc-800 p-5" onToggle={event=>setOpen(event.currentTarget.open)}><summary className="cursor-pointer font-medium text-zinc-300">Archives - propositions sans build</summary><HelpText>Les anciennes demandes sans ZIP sont conservées ici. Leur statut ne publie aucune version de jeu.</HelpText>{open&&token&&<LegacyList key={token} token={token}/>}</details>
 }
 function LegacyList({token}:{token:string}){
  const [rows,setRows]=useState<LegacySubmission[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState<string|null>(null),[reload,setReload]=useState(0),[loading,setLoading]=useState(true)

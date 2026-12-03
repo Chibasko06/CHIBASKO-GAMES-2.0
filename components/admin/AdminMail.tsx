@@ -6,7 +6,8 @@ import {useAdminAccess} from './useAdminAccess'
 import AdminShell from './AdminShell'
 import {adminMailSenders,mailStatusLabels,type MailEntry,type MailSender,type MailStatus} from '@/lib/adminMail'
 import {fetchJson} from '@/lib/asyncOperation'
-import {brandedEmail} from '@/lib/brandedEmail'
+import {adminEmailMessage} from '@/lib/emailMessages'
+import {editorialText} from '@/lib/editorialText'
 
 const field='mt-1 block w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2 text-white'
 const dateFormat=new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Paris'})
@@ -121,10 +122,10 @@ function MailWorkspace({token}:{token:string}){
         <h2 className="text-lg font-semibold">Aperçu du message</h2>
         <p>De {sender.label} ({sender.address})</p>
         <p>À {draft.recipient}</p>
-        <p className="font-semibold">{draft.subject}</p>
+        <p className="font-semibold">{editorialText(draft.subject)}</p>
         <iframe title="Rendu HTML de l’e-mail" sandbox="" referrerPolicy="no-referrer"
           className="h-[32rem] w-full rounded-lg border border-zinc-800 bg-white"
-          srcDoc={brandedEmail({identity:draft.sender,subject:draft.subject,text:draft.text}).html}/>
+          srcDoc={adminEmailMessage(draft.sender,draft.recipient,draft.subject,draft.text).html}/>
         {attempted&&<p className="text-sm text-zinc-400">Vérifie le résultat avant de composer un autre message au même destinataire.</p>}
         <div className="flex flex-wrap gap-2">
           <button type="button" className="admin-action" disabled={busy} onClick={()=>void send()}>{busy?'Traitement…':attempted?'Reprendre la même demande':'Confirmer et envoyer'}</button>
@@ -148,11 +149,11 @@ function MailWorkspace({token}:{token:string}){
       {history?.rows.length===0&&<p>Aucun envoi sur cette page.</p>}
       <ul className="divide-y divide-zinc-800">{history?.rows.map(row=><li key={row.id} className="flex items-start justify-between gap-3 py-3">
         <div className="min-w-0 space-y-1 break-words">
-        <p className="font-semibold">{row.subject}</p>
+        <p className="font-semibold">{editorialText(row.subject)}</p>
         <p className="text-sm text-zinc-300">{adminMailSenders[row.sender].address} → {row.recipient}</p>
         <p className="text-sm text-zinc-400"><time dateTime={row.created_at}>{dateFormat.format(new Date(row.created_at))}</time>
           {' · '+mailStatusLabels[row.status]}{row.status!=='accepted'&&row.provider_status?' (HTTP '+row.provider_status+')':''}</p></div>
-        <button type="button" aria-label={'Supprimer de l’historique : '+row.subject} title="Supprimer de l’historique"
+        <button type="button" aria-label={'Supprimer de l’historique : '+editorialText(row.subject)} title="Supprimer de l’historique"
           disabled={removing!==null} onClick={()=>void remove(row)} className="admin-action shrink-0 text-red-400 hover:text-red-200">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg>
         </button>
