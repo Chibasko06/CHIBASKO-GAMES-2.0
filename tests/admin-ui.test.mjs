@@ -213,3 +213,36 @@ test('admin dashboard has one publications entry and no duplicate developer prop
     assert.ok(!requests.includes('/api/admin/game-submissions'))
   })
 })
+
+test('le catalogue sépare le crédit et le compte, conserve le rattachement sans changement et permet son retrait',async t=>{
+ const original=globalThis.fetch,writes=[]
+ const owner={id:'ad060000-0000-4000-8000-000000000002',username:'studio-fixture',name:'Studio existant'}
+ const game={id:'fixture-game',title:'Catalogue fixture',slug:'fixture-game',game_type:'classic',game_url:'https://example.com/game',developer_name:'Crédit public',owners:[owner],release_date_text:'06/12/2026',is_published:false,game_categories:[]}
+ t.mock.method(globalThis,'fetch',async(input,init)=>{
+  if(String(input).startsWith('/api/admin/games?page='))return Response.json({games:[game],total:1})
+  if(String(input).startsWith('/api/admin/developer-accounts?'))return Response.json({accounts:[owner]})
+  if(input==='/api/admin/games/fixture-game'&&init.method==='PATCH'){writes.push(JSON.parse(init.body));return Response.json({game})}
+  return original(input,init)
+ })
+ await mounted(async()=>{
+  const edit=()=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Modifier')&&b.textContent.includes(game.title))
+  await act(async()=>edit().click())
+  const form=document.querySelector('input[aria-label="Titre"]').closest('form')
+  assert.match(form.textContent,/Développeur affiché/)
+  assert.doesNotMatch(form.textContent,/Provider|Source page URL/)
+  assert.equal(form.querySelector('input[type="date"]').value,'2026-12-06')
+  await act(async()=>form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})))
+  assert.equal(Object.hasOwn(writes[0],'developer_account_id'),false)
+  assert.equal(writes[0].release_date_text,'2026-12-06')
+  assert.equal(Object.hasOwn(writes[0],'provider_name'),false)
+  await act(async()=>edit().click())
+  const next=document.querySelector('input[aria-label="Titre"]').closest('form')
+  const select=Array.from(next.querySelectorAll('select')).find(s=>s.querySelector('option[value=""]')?.textContent==='Aucun compte rattaché')
+  assert.equal(select.value,owner.id)
+  await act(async()=>{select.value='';select.dispatchEvent(new window.Event('change',{bubbles:true}))})
+  await act(async()=>next.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})))
+  assert.equal(writes[1].developer_account_id,null)
+  assert.deepEqual(writes[1].expected_owner_ids,[owner.id])
+  assert.equal(writes[1].developer_name,'Crédit public')
+ },AdminPage,'games')
+})

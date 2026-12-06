@@ -1,3 +1,4 @@
+import {catalogueDateLabel} from '@/lib/catalogueDate'
 import AdComfortBanner from '@/components/AdComfortBanner'
 import {gameCompatibility,compatibilityLabels} from '@/lib/gameCompatibility'
 import GameSharingMenu from '@/components/GameSharingMenu'
@@ -136,7 +137,7 @@ export default async function GamePage({
         </div>
         <div className="bg-zinc-900 border border-zinc-800 p-4">
           <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500 mb-2">Sortie</p>
-          <p className="text-base font-bold text-white">{game.release_date_text || 'Non renseignee'}</p>
+          <p className="text-base font-bold text-white">{catalogueDateLabel(game.release_date_text)}</p>
         </div>
         <div className="bg-zinc-900 border border-zinc-800 p-4">
           <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500 mb-2">Mobile</p>

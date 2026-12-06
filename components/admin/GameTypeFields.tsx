@@ -14,7 +14,7 @@ export default function GameTypeFields({ type, gameUrl, gameId, onType, onUrl, o
         <span><span className="block text-sm font-bold">{option.title}</span><span className="block text-xs text-zinc-400">{option.detail}</span></span>
       </label>)}
     </div>
-    {type === 'classic' ? <label className="block space-y-2"><span className="text-sm">URL du jeu <span className="text-zinc-400">(obligatoire)</span></span>
+    {type === 'classic' ? <label className="block space-y-2"><span className="text-sm">URL d’intégration du jeu <span className="text-zinc-400">(obligatoire)</span></span>
       <input type="url" required value={gameUrl} onChange={e => onUrl(e.target.value)} placeholder="https://…" className="block w-full rounded-xl border border-zinc-700 bg-black p-3 focus:border-cyan-400 focus:outline-none" />
     </label> : <div className="space-y-3">
       <p className="text-sm text-zinc-300">Ce jeu est chargé directement par Chibasko Games. Aucune URL de jeu n’est nécessaire.</p>

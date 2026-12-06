@@ -30,6 +30,9 @@ export async function GET(request: NextRequest) {
   }
 
   const games=data??[]
+  const ownership=games.length?await supabaseAdmin.rpc('admin_game_owners' as never,{p_actor:adminCheck.user.id,p_games:games.map(g=>g.id)} as never):{data:[],error:null}
+  if(ownership.error||!Array.isArray(ownership.data))return adminJson({error:'Les attributions ne peuvent pas être chargées.'},{status:503})
+  const owners=ownership.data as unknown as {gameId:string;id:string;username:string|null;name:string|null}[]
   const ids=games.flatMap(game=>game.active_version_id?[game.active_version_id]:[])
   type Version={id:string;game_id:string;version:string;manifest:GameBuildManifest}
   const versions=ids.length?await supabaseAdmin.from('game_versions' as never)
@@ -39,14 +42,14 @@ export async function GET(request: NextRequest) {
   for(let i=0;i<games.length;i+=5){
     result.push(...await Promise.all(games.slice(i,i+5).map(async game=>{
       const version=game.active_version_id?byId.get(game.active_version_id):undefined
-      if(!version||version.game_id!==game.id)return {...game,runtime:null}
+      if(!version||version.game_id!==game.id)return {...game,owners:owners.filter(o=>o.gameId===game.id),runtime:null}
       const runtime=catalogueRuntime(version.version,version.manifest)
       for(const access of runtime.declaredOnline){
         try{
           if(await publishedOnlineAccess(game.id,version.id,access))runtime.availableOnline.push(access)
         }catch{runtime.availabilityUnknown=true}
       }
-      return {...game,runtime}
+      return {...game,owners:owners.filter(o=>o.gameId===game.id),runtime}
     })))
   }
   return adminJson({ games:result,total:count,page,pageSize:50 })
@@ -66,12 +69,12 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     return adminJson({ error: error instanceof CatalogueValidationError ? error.message : 'Formulaire invalide.' }, { status: 400 })
   }
-  const { payload, categoryIds } = validated
+  const { payload, categoryIds,assignment } = validated
 
   try {
-    const {data, error} = await supabaseAdmin.rpc('admin_save_game' as never, {
+    const {data, error} = await supabaseAdmin.rpc('admin_save_game_assignment' as never, {
       p_actor: adminCheck.user.id, p_game: payload, p_categories: categoryIds, p_id: null,
-      p_expected_thumbnail: null,
+      p_expected_thumbnail: null,p_assign:assignment.requested,p_owner:assignment.owner??null,p_expected_owners:assignment.expected,
     } as never)
     if (error) throw error
     return adminJson({game: (data as unknown as SavedCatalogueGame).game})

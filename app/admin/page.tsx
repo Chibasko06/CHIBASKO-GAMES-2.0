@@ -1,4 +1,6 @@
 "use client";
+import GameOwnerField from '@/components/admin/GameOwnerField'
+import {isoCatalogueDate} from '@/lib/catalogueDate'
 import {compatibilityLabels} from '@/lib/gameCompatibility'
 import { changeGameFormType, gameFormPayload, type GameType } from '@/lib/multiplayer/catalogue'
 import FormField from '@/components/ui/FormField'
@@ -37,8 +39,6 @@ type GameFormState = {
   release_date_text: string
   mobile_compatible: string
   technology: string
-  provider_name: string
-  source_page_url: string
   is_published: boolean
   category_ids: string[]
 }
@@ -74,8 +74,6 @@ const emptyGameForm: GameFormState = {
   release_date_text: '',
   mobile_compatible: '',
   technology: '',
-  provider_name: '',
-  source_page_url: '',
   is_published: true,
   category_ids: [],
 }
@@ -118,11 +116,9 @@ function toGameFormState(game: Game): GameFormState {
     thumbnail_url: game.thumbnail_url || '',
     description: game.description || '',
     developer_name: game.developer_name || '',
-    release_date_text: game.release_date_text || '',
+    release_date_text: isoCatalogueDate(game.release_date_text)??game.release_date_text??'',
     mobile_compatible: game.mobile_compatible || '',
     technology: game.technology || '',
-    provider_name: game.provider_name || '',
-    source_page_url: game.source_page_url || '',
     is_published: game.is_published,
     category_ids: (game.game_categories ?? []).map((entry) => entry.category_id),
   }
@@ -178,6 +174,7 @@ function AdminPanel() {
   const [users, setUsers] = useState<AdminUser[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [faqEntries, setFaqEntries] = useState<FaqEntry[]>([])
+  const [ownerId,setOwnerId]=useState<string|null>(null),[ownerChanged,setOwnerChanged]=useState(false)
   const [gameForm, setGameForm] = useState<GameFormState>(emptyGameForm)
   const userMutationLocked = useRef(false)
   const userRead = useRef(0)
@@ -363,6 +360,7 @@ function AdminPanel() {
 
   const resetGameForm = () => {
     setGameForm(emptyGameForm)
+    setEditingGame(null);setOwnerId(null);setOwnerChanged(false)
     setEditingGameId(null)
     setGameEditorOpen(false)
   }
@@ -394,7 +392,7 @@ function AdminPanel() {
       const response = await authorizedFetch(endpoint, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(gameFormPayload(gameForm)),
+        body: JSON.stringify({...gameFormPayload(gameForm),...(!editingGameId||ownerChanged?{developer_account_id:ownerId,expected_owner_ids:editingGame?.owners?.map(o=>o.id)??[]}: {})}),
       })
       const payload = await response.json()
       if (!response.ok) {
@@ -518,6 +516,7 @@ function AdminPanel() {
     setEditingGame(game)
     setEditingGameId(game.id)
     setGameForm(toGameFormState(game))
+    setOwnerId(game.owners?.[0]?.id??null);setOwnerChanged(false)
     setErrorMessage(null)
   }
 
@@ -779,11 +778,11 @@ function AdminPanel() {
                   <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml" className="sr-only" onChange={handleGameThumbnailUpload} disabled={uploadingGameThumbnail} />
                   <span className="border border-cyan-700 px-3 py-1 text-xs font-bold text-cyan-300">Choisir</span>
                 </label>
-                <FormField label="Développeur">
-                  <input value={gameForm.developer_name} onChange={(e) => handleGameChange('developer_name', e.target.value)} placeholder="Développeur" className="bg-black border border-zinc-800 p-3 text-white outline-none focus:border-cyan-500" />
+                <FormField label="Développeur affiché">
+                  <input value={gameForm.developer_name} onChange={(e) => handleGameChange('developer_name', e.target.value)} placeholder="Nom crédité sur la fiche publique" className="bg-black border border-zinc-800 p-3 text-white outline-none focus:border-cyan-500" />
                 </FormField>
                 <FormField label="Date de sortie">
-                  <input value={gameForm.release_date_text} onChange={(e) => handleGameChange('release_date_text', e.target.value)} placeholder="Date de sortie" className="bg-black border border-zinc-800 p-3 text-white outline-none focus:border-cyan-500" />
+                  <input type="date" aria-label="Date de sortie" value={isoCatalogueDate(gameForm.release_date_text)??''} onChange={(e) => handleGameChange('release_date_text', e.target.value)} className="bg-black border border-zinc-800 p-3 text-white outline-none focus:border-cyan-500" />
                 </FormField>
                 <FormField label="Appareils compatibles">
                   <select value={gameForm.mobile_compatible||'platform:unknown'} onChange={e=>handleGameChange('mobile_compatible',e.target.value)} className="bg-black border border-zinc-800 p-3 text-white outline-none focus:border-cyan-500">{gameForm.mobile_compatible&&!gameForm.mobile_compatible.startsWith('platform:')&&<option value={gameForm.mobile_compatible}>Déclaration existante : {gameForm.mobile_compatible}</option>}{Object.entries(compatibilityLabels).map(([value,label])=><option key={value} value={'platform:'+value}>{label}</option>)}</select>
@@ -791,19 +790,13 @@ function AdminPanel() {
                 <FormField label="Technologie">
                   <input value={gameForm.technology} onChange={(e) => handleGameChange('technology', e.target.value)} placeholder="Technologie" className="bg-black border border-zinc-800 p-3 text-white outline-none focus:border-cyan-500" />
                 </FormField>
-                {gameForm.game_type === 'classic' && <>
-                  <FormField label="Provider">
-                    <input value={gameForm.provider_name} onChange={(e) => handleGameChange('provider_name', e.target.value)} placeholder="Provider" className="bg-black border border-zinc-800 p-3 text-white outline-none focus:border-cyan-500" />
-                  </FormField>
-                  <FormField label="Source page URL">
-                    <input value={gameForm.source_page_url} onChange={(e) => handleGameChange('source_page_url', e.target.value)} placeholder="Source page URL" className="bg-black border border-zinc-800 p-3 text-white outline-none focus:border-cyan-500" />
-                  </FormField>
-                </>}
                 <FormField className="md:col-span-2" label="Description">
                   <textarea aria-label="Description" value={gameForm.description} onChange={(e) => handleGameChange('description', e.target.value)} placeholder="Description" className="min-h-36 bg-black border border-zinc-800 p-3 text-white outline-none focus:border-cyan-500" />
                 </FormField>
                 </fieldset>
 
+                <GameOwnerField key={editingGameId??'new'} owners={editingGame?.owners??[]} value={ownerId} known={!editingGameId||!!editingGame?.owners} disabled={savingGame} request={authorizedFetch} onChange={id=>{setOwnerId(id);setOwnerChanged(true)}}/>
+                {gameForm.release_date_text&&!isoCatalogueDate(gameForm.release_date_text)&&<p role="status" className="rounded-lg border border-amber-900 p-3 text-sm text-amber-200">Date historique à préciser : {gameForm.release_date_text}. Elle est conservée si vous ne la remplacez pas. <button type="button" className="underline" onClick={()=>handleGameChange('release_date_text','')}>Effacer cette date</button></p>}
                 <fieldset className="min-w-0 rounded-xl border border-zinc-800 bg-black/40 p-4">
                   <legend className="px-2 font-semibold">Catégories</legend>
                   <div className="mb-3 flex items-center justify-between gap-3">
@@ -841,7 +834,7 @@ function AdminPanel() {
                 <div className="sticky bottom-0 z-10 flex flex-wrap justify-end gap-3 border-t border-zinc-800 bg-zinc-950 py-3">
                 <button type="button" disabled={savingGame || uploadingGameThumbnail} onClick={resetGameForm} className="admin-action">Annuler</button>
                 <button type="submit" disabled={savingGame} className="rounded bg-cyan-600 px-4 py-3 font-black text-black disabled:cursor-not-allowed disabled:opacity-60">
-                  {savingGame ? 'SAUVEGARDE...' : editingGameId ? 'Enregistrer le jeu' : 'Créer le jeu'}
+                  {savingGame ? 'SAUVEGARDE...' : editingGameId ? 'Enregistrer' : 'Créer le jeu'}
                 </button>
                 </div>
               </form>

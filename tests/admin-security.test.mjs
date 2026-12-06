@@ -29,7 +29,21 @@ beforeEach(t=>{
     throw Error('Unexpected test request')
   })
 })
-const request=(role,method='GET',path='/api/admin/games',origin)=>new NextRequest('https://site.example'+path,{method,headers:{...(role?{Authorization:'Bearer '+(role==='invalid'?'invalid':token(role))}:{}),...(origin?{Origin:origin}:{}),'Content-Type':'application/json'},...(!['GET','HEAD'].includes(method)?{body:JSON.stringify({title:'Fixture',slug:'fixture',game_url:'https://game.example'})}:{})})
+const request=(role,method='GET',path='/api/admin/games',origin)=>new NextRequest('https://site.example'+path,{method,headers:{...(role?{Authorization:'Bearer '+(role==='invalid'?'invalid':token(role))}:{}),...(origin?{Origin:origin}:{}),'Content-Type':'application/json'},...(!['GET','HEAD'].includes(method)?{body:JSON.stringify({title:'Fixture',slug:'fixture',game_url:'https://example.com/game'})}:{})})
+
+test('la recherche de comptes est réservée aux administrateurs et ne lit pas les adresses Auth',async t=>{
+ const {GET}=await import('../app/api/admin/developer-accounts/route.ts')
+ for(const [role,status] of [[null,401],['normal',403]])assert.equal((await GET(request(role,'GET','/api/admin/developer-accounts'))).status,status)
+ assert.deepEqual(calls,[])
+ let received
+ t.mock.method(privileged,'rpc',async(name,args)=>{received={name,args};return{data:[{id:ids.normal,username:'studio-fixture',name:'Studio existant'}],error:null}})
+ const response=await GET(request('admin','GET','/api/admin/developer-accounts?search=Studio'))
+ assert.equal(response.status,200)
+ assert.equal(received.name,'admin_developer_accounts')
+ assert.deepEqual(received.args,{p_actor:ids.admin,p_search:'Studio'})
+ assert.doesNotMatch(await response.text(),/@|email/)
+ assert.equal((await GET(request('admin','GET','/api/admin/developer-accounts?search='+('a'.repeat(81))))).status,400)
+})
 
 test('FAQ : les vrais handlers refusent les non-administrateurs avant toute écriture',async()=>{
  const {POST}=await import('../app/api/admin/faq/route.ts')
@@ -132,9 +146,9 @@ test('admin creates, edits and publishes through real guard; unsafe identifiers,
   const multi={title:'Fixture',slug:'fixture',game_type:'multiplayer_chibasko',game_url:null,multiplayer_game_id:'chibasko-pong',is_published:true,is_beta:true}
   const req=body=>new NextRequest('https://site.example/api/admin/games/fixture',{method:'PATCH',headers:{Authorization:'Bearer '+token('admin'),'Content-Type':'application/json'},body:JSON.stringify(body)})
   assert.equal((await PATCH(req(multi),{params:Promise.resolve({id:'fixture'})})).status,200)
-  const before=calls.length
+  const before=calls.filter(name=>name.startsWith('admin_save_game')).length
   for(const change of [{multiplayer_game_id:'../engine'},{roomType:'evil'},{game_url:'https://evil.example'}])assert.equal((await PATCH(req({...multi,...change}),{params:Promise.resolve({id:'fixture'})})).status,400)
-  assert.equal(calls.length,before)
+  assert.equal(calls.filter(name=>name.startsWith('admin_save_game')).length,before)
   t.mock.method(privileged,'rpc',async()=>({data:null,error:{code:'XX000',message:'private SQL detail'}}))
   const failed=await POST(request('admin','POST'))
   assert.equal(failed.status,503);assert.doesNotMatch(await failed.text(),/private SQL detail|XX000/)

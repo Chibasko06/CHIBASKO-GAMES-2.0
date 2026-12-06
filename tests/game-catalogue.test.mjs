@@ -56,7 +56,7 @@ test('form switching clears incompatible launch fields and preserves categories/
 test('admin routes validate before the transactional RPC and preserve thumbnail preconditions and categories', async () => {
   const writes=[]
   const client={from(){return {select(){return this},eq(){return this},async maybeSingle(){return {data:{thumbnail_url:null},error:null}}}},
-    async rpc(name,args){assert.equal(name,'admin_save_game');writes.push(args);return {data:{game:{id:'existing-id',...args.p_game},previousThumbnail:null},error:null}}}
+    async rpc(name,args){assert.equal(name,'admin_save_game_assignment');writes.push(args);return {data:{game:{id:'existing-id',...args.p_game},previousThumbnail:null},error:null}}}
   const req=body=>new Request('https://example.com/api/admin/games',{method:'POST',body:JSON.stringify(body)})
   globalThis.__r2={adminCheck:async()=>({error:new Response(null,{status:403})})}
   assert.equal((await POST(req(multi))).status,403)

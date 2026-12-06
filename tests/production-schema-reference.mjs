@@ -173,7 +173,13 @@ try {
   }
   const state=await snapshot();snapshots.push(state);reference.stages.push(state.objects)
  }
- if(process.argv.includes('--focus-creator-zip')){
+ if(process.argv.includes('--focus-admin-game-assignment')){
+  const {adminGameAssignmentIntegration}=await import('./admin-game-assignment-db.mjs')
+  await adminGameAssignmentIntegration(async sql=>(await query(sql)).stdout.trim())
+  if(process.argv.includes('--write'))await writeFile(join(root,'contracts/production-schema.v1.json'),JSON.stringify(reference)+'\n')
+  else assert.deepEqual(JSON.parse(await readFile(join(root,'contracts/production-schema.v1.json'),'utf8')),reference)
+  console.log('Admin game assignment SQL PASS: owners, permissions, history, atomicity and concurrent changes, disposable PostgreSQL only.')
+ }else if(process.argv.includes('--focus-creator-zip')){
   await run('psql',[...args,'-f',join(root,'tests/creator-zip-only-db.sql')])
   if(process.argv.includes('--write'))await writeFile(join(root,'contracts/production-schema.v1.json'),JSON.stringify(reference)+'\n')
   else assert.deepEqual(JSON.parse(await readFile(join(root,'contracts/production-schema.v1.json'),'utf8')),reference)
