@@ -6,9 +6,9 @@ existante `game_developer_members`, avec le rôle `owner`.
 
 La recherche administrative porte sur les pseudos, noms affichés et studios des
 comptes existants. Elle ne lit pas les adresses de connexion et ne crée aucun
-compte ni profil développeur. Un compte sans fiche professionnelle peut être
-rattaché ; les exigences de profil et de vérification avant dépôt restent les
-mêmes que pour les autres créateurs.
+compte ni profil développeur. Seuls les comptes avec une fiche développeur et
+une adresse professionnelle vérifiée peuvent être nouvellement rattachés. La
+preuve est `developer_contacts.email_verified_at`, indépendante de Supabase Auth.
 
 ## Sauvegarde et accès
 
@@ -25,7 +25,7 @@ mêmes que pour les autres créateurs.
   rattachement ne réécrit ni les auteurs historiques, ni les soumissions,
   décisions, contacts ou notifications déjà enregistrés.
 
-Les trois nouvelles RPC sont `SECURITY INVOKER`, réservées à `service_role`, et
+Les RPC administratives sont `SECURITY INVOKER`, réservées à `service_role`, et
 contrôlent également l'identité administrative transmise par la route serveur.
 Le navigateur utilise les routes administratives authentifiées, jamais la clé
 serveur. Les créateurs ne gagnent aucun droit d'édition d'URL de lancement.
@@ -41,6 +41,45 @@ Une URL historique inchangée reste préservée.
 Les champs Provider et Source page URL ne sont plus affichés. Leurs colonnes
 historiques sont conservées et leur omission du formulaire ne les efface pas.
 
+## Confirmation de publication manuelle
+
+Le circuit précédent annonçait la publication d'une soumission, mais ne trouvait
+aucun dossier pour un jeu ajouté manuellement. La sauvegarde administrative met
+désormais une confirmation dans `game_submission_notifications` lors du premier
+passage à la visibilité publique, après enregistrement du propriétaire dans la
+même transaction. Une création directement visible suit la même règle.
+
+Le titre et le slug public sont conservés dans l'événement. Le modèle Developers
+contient le lien `/games/{slug}`, sans inventer une version ou une soumission.
+Le destinataire est l'adresse professionnelle vérifiée du propriétaire au moment
+de la publication. Les rares propriétés historiques multiples sont conservées ;
+le premier propriétaire vérifié par ordre d'identifiant reçoit l'unique message.
+
+Un index unique par jeu et le repère `games.manual_publication_at` empêchent un
+second événement lors d'une modification, d'un rattachement tardif ou d'une remise
+en ligne. Une première publication sans propriétaire vérifié reste sans mail.
+Les jeux déjà visibles lors de la migration sont marqués sans envoi rétroactif.
+Pour un ancien jeu masqué dont les publications passées ne sont pas journalisées,
+le premier passage à la visibilité publique après cette migration est le premier
+événement observable ; sa première publication historique ne peut être reconstituée.
+
+La maintenance conserve ses limites, ses leases, ses huit tentatives bornées à
+23 heures et sa clé Resend `submission-review/{id}`. Le contenu préparé reste
+figé pour les reprises. Une modification ultérieure d'adresse place le message
+en attente de traitement humain, comme les autres notifications développeur.
+La transaction annulée ne laisse aucun événement à envoyer.
+
+La nouvelle signature `distribution_claim_submission_email_events(uuid,boolean)`
+permet au service partagé d'inclure les publications manuelles. Les anciens
+Workers continuent à utiliser la signature historique et ignorent ces événements
+jusqu'à leur mise à jour. La file, la préparation, l'envoi et l'acquittement restent
+communs. Aucun nouveau consommateur ou cron n'est ajouté.
+
+`GAME_DEVELOPER_NOTIFICATIONS_ENABLED=1` et le circuit de notifications de
+soumission activé restent nécessaires à l'envoi par maintenance. Ces réglages ne
+sont pas modifiés par le correctif. Si les notifications sont désactivées, les
+nouveaux événements restent dans la file. Ne pas réactiver un flag pour une recette.
+
 Le sélecteur de date enregistre `YYYY-MM-DD`. Les dates historiques ISO ou
 `DD/MM/YYYY` valides sont reconnues. Les autres valeurs sont affichées avec un
 avertissement et restent conservées tant qu'elles ne sont pas remplacées ou
@@ -49,14 +88,17 @@ explicitement effacées. La fiche publique affiche les dates reconnues en franç
 ## Mise en production
 
 1. Après sauvegarde et revue habituelles, exécuter uniquement
-   `supabase/migrations/20261206000100_admin_game_assignment.sql` dans SQL Editor.
+   `supabase/migrations/20261206000200_verified_assignment_publication.sql` dans SQL Editor.
+   La migration `20261206000100_admin_game_assignment.sql` est un prérequis déjà
+   appliqué : ne pas la réexécuter.
    Ses prérequis sont les migrations déjà appliquées du catalogue et de l'Espace
-   développeur. Elle ajoute trois fonctions, sans réattribution ni mise à jour des
-   jeux ou comptes existants.
+   développeur. Aucune attribution ou adresse existante n’est modifiée. Les jeux
+   déjà visibles reçoivent uniquement un repère de publication, sans notification.
 2. Vérifier leurs privilèges avec la requête ci-dessous : `anon` et
    `authenticated` doivent avoir `execute = false`, `service_role = true` ;
    `security_definer` doit être `false`.
-3. Déployer ensuite le portail selon son pipeline habituel. Aucun changement de
+3. Déployer ensuite le Worker de maintenance puis le portail selon leurs pipelines
+   habituels : les deux utilisent le constructeur de messages partagé. Aucun changement de
    Worker Gateway, de secret, de binding ou de flag n'est nécessaire.
 4. Réaliser les essais manuels du formulaire, du rattachement et de l'Espace
    développeur. Les anciennes attributions ne doivent changer qu'après une
@@ -70,7 +112,8 @@ join pg_namespace n on n.oid=p.pronamespace
 cross join pg_roles r
 where n.nspname='public'
   and p.proname in ('admin_game_owners','admin_developer_accounts',
-                   'admin_save_game_assignment')
+                   'admin_save_game_assignment','admin_developer_account_eligible',
+                   'distribution_queue_manual_publication','distribution_claim_submission_email_events')
   and r.rolname in ('anon','authenticated','service_role')
 order by p.proname,r.rolname;
 ```
@@ -86,6 +129,7 @@ node --import ./tests/register.mjs --test tests/game-catalogue.test.mjs tests/ad
 node --import ./tests/admin-register.mjs --test tests/admin-security.test.mjs
 node --import ./tests/admin-ui-register.mjs --test tests/admin-ui.test.mjs
 node tests/production-schema-reference.mjs --focus-admin-game-assignment
+node --import ./tests/register.mjs tests/production-schema-reference.mjs --focus-verified-publication
 npx tsc --noEmit
 ```
 

@@ -5,7 +5,10 @@ export async function adminGameAssignmentIntegration(query) {
  const admin='ad060000-0000-4000-8000-000000000001',first='ad060000-0000-4000-8000-000000000002',second='ad060000-0000-4000-8000-000000000003',editor='ad060000-0000-4000-8000-000000000004'
  await query(`insert into auth.users(id,email) values('${admin}','admin-fixture@example.test'),('${first}','first-fixture@example.test'),('${second}','second-fixture@example.test'),('${editor}','editor-fixture@example.test');
  insert into public.admin_users(user_id) values('${admin}');
- update public.profiles set display_name='Studio existant de recette' where id='${second}';`)
+ update public.profiles set display_name='Studio existant de recette' where id='${second}';
+ insert into public.developer_contacts(user_id,first_name,last_name,contact_email,public_name) values
+ ('${first}','First','Fixture','first-pro@example.test','First fixture'),('${second}','Second','Fixture','second-pro@example.test','Second fixture');
+ update public.developer_contacts set email_verified_at=clock_timestamp() where user_id in ('${first}','${second}');`)
  const input={title:'Attribution jetable',slug:'admin-assignment-fixture',game_type:'classic',game_url:'https://example.com/game',developer_name:'Independent credit',provider_name:'Historical provider',source_page_url:'https://example.com/source',is_published:false,release_date_text:'2026-12-06'}
  const save=(game,id=null,owner=undefined,expected=[])=>`set role service_role;select public.admin_save_game_assignment('${admin}','${JSON.stringify(game)}'::jsonb,'{}',${id?`'${id}'`:'null'},null,${owner!==undefined},${owner?`'${owner}'`:'null'},array[${expected.map(x=>`'${x}'::uuid`).join(',')}]::uuid[])`
  const result=JSON.parse(await query(save(input,null,first)))
@@ -14,7 +17,7 @@ export async function adminGameAssignmentIntegration(query) {
  const ownerIds=async()=>JSON.parse(await query(`select coalesce(json_agg(user_id order by user_id),'[]') from public.game_developer_members where game_id='${id}' and role='owner'`))
  assert.deepEqual(await ownerIds(),[first])
  const found=JSON.parse(await query(`set role service_role;select public.admin_developer_accounts('${admin}','Studio existant')`))
- assert.ok(found.some(x=>x.id===second),'Recherche par nom de compte existant sans profil développeur supplémentaire')
+ assert.ok(found.some(x=>x.id===second),'Recherche parmi les fiches professionnelles vérifiées')
  assert.ok(found.every(x=>!Object.hasOwn(x,'email')))
  for(const signature of ['admin_developer_accounts(uuid,text)','admin_game_owners(uuid,uuid[])','admin_save_game_assignment(uuid,jsonb,uuid[],uuid,text,boolean,uuid,uuid[])']) {
   assert.equal(await query(`select has_function_privilege('authenticated','public.${signature}','execute') or has_function_privilege('anon','public.${signature}','execute')`),'f')

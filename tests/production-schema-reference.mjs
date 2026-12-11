@@ -173,7 +173,13 @@ try {
   }
   const state=await snapshot();snapshots.push(state);reference.stages.push(state.objects)
  }
- if(process.argv.includes('--focus-admin-game-assignment')){
+ if(process.argv.includes('--focus-verified-publication')){
+  const {verifiedPublicationIntegration}=await import('./verified-publication-db.mjs')
+  await verifiedPublicationIntegration(async sql=>(await query(sql)).stdout.trim())
+  if(process.argv.includes('--write'))await writeFile(join(root,'contracts/production-schema.v1.json'),JSON.stringify(reference)+'\n')
+  else assert.deepEqual(JSON.parse(await readFile(join(root,'contracts/production-schema.v1.json'),'utf8')),reference)
+  console.log('Verified publication SQL PASS: verified owners, historical assignments, first publication, concurrency and simulated durable delivery.')
+ }else if(process.argv.includes('--focus-admin-game-assignment')){
   const {adminGameAssignmentIntegration}=await import('./admin-game-assignment-db.mjs')
   await adminGameAssignmentIntegration(async sql=>(await query(sql)).stdout.trim())
   if(process.argv.includes('--write'))await writeFile(join(root,'contracts/production-schema.v1.json'),JSON.stringify(reference)+'\n')

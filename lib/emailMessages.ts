@@ -19,7 +19,7 @@ export type SubmissionEmailData = {
   uploadId:string|null
   externalRevisionId?:string|null
   studio:string
-  notification?:{event:'received'|'correction'|'accepted'|'rejected'|'published';gameId:string;recipient:string;reason:string|null}|null
+  notification?:{event:'received'|'correction'|'accepted'|'rejected'|'published';gameId:string;recipient:string;reason:string|null;publicSlug?:string}|null
 }
 
 export function submissionEmailMessage(job:SubmissionEmailData,from:string,to:string,site?:string) {
@@ -27,14 +27,16 @@ export function submissionEmailMessage(job:SubmissionEmailData,from:string,to:st
     const n=job.notification
     const titles={received:'Soumission reçue',correction:'Correction demandée',accepted:'Version acceptée',rejected:'Soumission refusée',published:'Jeu publié'}
     if(!Object.hasOwn(titles,n.event)||typeof n.gameId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(n.gameId)||typeof n.recipient!=='string'||!/^[^\s@<>]+@[^\s@<>]+[.][^\s@<>]+$/.test(n.recipient))throw Error('invalid_notification')
-    const url=new URL('/developer/games/'+encodeURIComponent(n.gameId),site||'https://chibaskogames.fr')
+    const manual=job.kind==='manual'&&n.event==='published'
+    if(manual&&(typeof n.publicSlug!=='string'||!n.publicSlug.trim()))throw Error('invalid_notification')
+    const url=new URL(manual?'/games/'+encodeURIComponent(n.publicSlug!):'/developer/games/'+encodeURIComponent(n.gameId),site||'https://chibaskogames.fr')
     if(url.origin!=='https://chibaskogames.fr'||url.username||url.password)throw Error('invalid_site_configuration')
     const subject='Chibasko Games - '+(n.event==='received'&&job.kind==='update'?'Nouvelle version reçue':titles[n.event])
-    const text=[titles[n.event],'Jeu : '+job.title,job.externalRevisionId?'Révision URL : '+job.externalRevisionId:'Version : '+job.version,
+    const text=[titles[n.event],'Jeu : '+job.title,manual?'':job.externalRevisionId?'Révision URL : '+job.externalRevisionId:'Version : '+job.version,
       job.kind==='update'?'Mise à jour de votre jeu.':'',n.reason??'',
       n.event==='received'?'Votre dépôt a été enregistré. La revue reste manuelle.':n.event==='accepted'?'La version est acceptée. Sa visibilité publique reste une étape distincte.':n.event==='correction'?'Ouvrez le dossier pour préparer une correction. Les versions précédentes sont conservées.':'',url.href].filter(Boolean).join('\n\n')
     return {from:automaticEmailSender(from),to:[n.recipient],reply_to:developersEmail,subject,
-      ...brandedEmail({identity:'developers',subject,text,automatic:'reply',action:{url,label:'Ouvrir mon projet'}})}
+      ...brandedEmail({identity:'developers',subject,text,automatic:'reply',action:{url,label:manual?'Voir le jeu':'Ouvrir mon projet'}})}
   }
   const path=job.externalRevisionId?'/admin/game-builds':'/admin/game-builds/'+encodeURIComponent(job.uploadId??'')
   const build=job.externalRevisionId?'Révision URL : '+job.externalRevisionId:'Version : '+job.version

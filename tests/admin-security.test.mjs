@@ -45,6 +45,27 @@ test('la recherche de comptes est réservée aux administrateurs et ne lit pas l
  assert.equal((await GET(request('admin','GET','/api/admin/developer-accounts?search='+('a'.repeat(81))))).status,400)
 })
 
+test('un nouveau rattachement exige un développeur vérifié avant toute sauvegarde',async t=>{
+ const {POST}=await import('../app/api/admin/games/route.ts')
+ const {PATCH}=await import('../app/api/admin/games/[id]/route.ts')
+ const writes=[];let eligible=false
+ t.mock.method(privileged,'rpc',async(name,args)=>{
+  if(name==='admin_developer_account_eligible')return {data:eligible,error:null}
+  writes.push({name,args});return {data:{game:{id:'fixture',...args.p_game},previousThumbnail:null},error:null}
+ })
+ const body={title:'Fixture',slug:'fixture',game_url:'https://example.com/game',developer_account_id:ids.normal,expected_owner_ids:[]}
+ const req=method=>new NextRequest('https://site.example/api/admin/games/fixture',{method,headers:request('admin').headers,body:JSON.stringify(body)})
+ for(const [method,handler]of [['POST',POST],['PATCH',PATCH]]){
+  const response=await handler(req(method),{params:Promise.resolve({id:'fixture'})})
+  assert.equal(response.status,400);assert.match((await response.json()).error,/adresse professionnelle vérifiée/)
+ }
+ assert.equal(writes.length,0)
+ eligible=true
+ assert.equal((await POST(req('POST'))).status,200)
+ assert.equal(writes[0].name,'admin_save_game_assignment')
+ assert.equal(writes[0].args.p_owner,ids.normal)
+})
+
 test('FAQ : les vrais handlers refusent les non-administrateurs avant toute écriture',async()=>{
  const {POST}=await import('../app/api/admin/faq/route.ts')
  const {PATCH,DELETE}=await import('../app/api/admin/faq/[id]/route.ts')

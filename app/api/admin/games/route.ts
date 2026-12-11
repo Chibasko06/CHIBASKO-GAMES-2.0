@@ -1,3 +1,4 @@
+import {assertCatalogueOwner} from '@/lib/server/catalogueOwner'
 import {pageNumber} from '@/lib/pagination'
 import {catalogueFailure, type SavedCatalogueGame} from '@/lib/server/adminCatalogue'
 import { validateGameCatalogue, CatalogueValidationError } from '@/lib/server/gameCatalogueValidation'
@@ -72,11 +73,12 @@ export async function POST(request: NextRequest) {
   const { payload, categoryIds,assignment } = validated
 
   try {
+    await assertCatalogueOwner(supabaseAdmin,adminCheck.user.id,assignment,null)
     const {data, error} = await supabaseAdmin.rpc('admin_save_game_assignment' as never, {
       p_actor: adminCheck.user.id, p_game: payload, p_categories: categoryIds, p_id: null,
       p_expected_thumbnail: null,p_assign:assignment.requested,p_owner:assignment.owner??null,p_expected_owners:assignment.expected,
     } as never)
     if (error) throw error
     return adminJson({game: (data as unknown as SavedCatalogueGame).game})
-  } catch (error) { return catalogueFailure('admin_game_create', error) }
+  } catch (error) { if(error instanceof CatalogueValidationError)return adminJson({error:error.message},{status:400});return catalogueFailure('admin_game_create', error) }
 }

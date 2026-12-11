@@ -216,7 +216,7 @@ test('admin dashboard has one publications entry and no duplicate developer prop
 
 test('le catalogue sépare le crédit et le compte, conserve le rattachement sans changement et permet son retrait',async t=>{
  const original=globalThis.fetch,writes=[]
- const owner={id:'ad060000-0000-4000-8000-000000000002',username:'studio-fixture',name:'Studio existant'}
+ const owner={id:'ad060000-0000-4000-8000-000000000002',username:'studio-fixture',name:'Studio existant',eligible:false}
  const game={id:'fixture-game',title:'Catalogue fixture',slug:'fixture-game',game_type:'classic',game_url:'https://example.com/game',developer_name:'Crédit public',owners:[owner],release_date_text:'06/12/2026',is_published:false,game_categories:[]}
  t.mock.method(globalThis,'fetch',async(input,init)=>{
   if(String(input).startsWith('/api/admin/games?page='))return Response.json({games:[game],total:1})
@@ -239,6 +239,7 @@ test('le catalogue sépare le crédit et le compte, conserve le rattachement san
   const next=document.querySelector('input[aria-label="Titre"]').closest('form')
   const select=Array.from(next.querySelectorAll('select')).find(s=>s.querySelector('option[value=""]')?.textContent==='Aucun compte rattaché')
   assert.equal(select.value,owner.id)
+  assert.equal(Array.from(select.options).find(option=>option.value===owner.id).disabled,true)
   await act(async()=>{select.value='';select.dispatchEvent(new window.Event('change',{bubbles:true}))})
   await act(async()=>next.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})))
   assert.equal(writes[1].developer_account_id,null)

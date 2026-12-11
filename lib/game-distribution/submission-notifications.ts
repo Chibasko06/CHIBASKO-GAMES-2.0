@@ -19,7 +19,7 @@ export async function deliverSubmissionNotifications(db:UploadRepository,env:Not
   let job:Job|null=null,phase:Log['phase']='claim'
   try{
    options.signal?.throwIfAborted()
-   job=await withTimeout(db.call<Job|null>(verification?'distribution_claim_developer_verification':env.GAME_DEVELOPER_NOTIFICATIONS_ENABLED==='1'?'distribution_claim_submission_email_events':'distribution_claim_submission_email',verification?{p_actor:options.actorId??null}:{p_submission:options.submissionId??null}),15_000);if(!job)break
+   job=await withTimeout(db.call<Job|null>(verification?'distribution_claim_developer_verification':env.GAME_DEVELOPER_NOTIFICATIONS_ENABLED==='1'?'distribution_claim_submission_email_events':'distribution_claim_submission_email',verification?{p_actor:options.actorId??null}:{p_submission:options.submissionId??null,...(env.GAME_DEVELOPER_NOTIFICATIONS_ENABLED==='1'?{p_manual:true}:{})}),15_000);if(!job)break
    phase='prepare'
    let message=job.message
    if(!message&&!verification){

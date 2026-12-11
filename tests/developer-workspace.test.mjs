@@ -20,6 +20,16 @@ test('workspace authenticates before reads and forwards only the verified actor'
  const failure=await developerWorkspaceRequest(request,{...deps,db:()=>{throw Error('private database credentials')}});assert.equal(failure.status,503);assert.doesNotMatch(await failure.text(),/credentials/)
 })
 const job={id:actor,lease:game,contact:{firstName:'Fixture',lastName:'Test',contactEmail:'creator@example.test'},title:'Jeu <privé>',kind:'update',version:'1.1.0',studio:'Studio',uploadId:game,message:null}
+
+test('une publication manuelle utilise le titre et le lien public sans fausse version',()=>{
+ const manual={...job,kind:'manual',version:null,notification:{event:'published',gameId:game,recipient:'professional@example.test',reason:null,publicSlug:'jeu-manuel'}}
+ const message=submissionEmailMessage(manual,'noreply@chibaskogames.fr','developers@chibaskogames.fr')
+ assert.deepEqual(message.to,['professional@example.test']);assert.equal(message.reply_to,'developers@chibaskogames.fr')
+ assert.match(message.text,/Jeu <privé>/);assert.match(message.html,/Jeu &lt;privé&gt;/)
+ assert.match(message.text,/https:\/\/chibaskogames.fr\/games\/jeu-manuel/)
+ assert.doesNotMatch(message.text,/Version : null|developer\/games/)
+ assert.throws(()=>submissionEmailMessage({...manual,notification:{...manual.notification,publicSlug:null}},'noreply@chibaskogames.fr','developers@chibaskogames.fr'),/invalid_notification/)
+})
 test('developer links reject credential-bearing origins and malformed identifiers',()=>{
  const data={...job,notification:{event:'received',gameId:game,recipient:'creator@example.test',reason:null}}
  for(const site of ['https://username:password@chibaskogames.fr','https://foreign.example.test'])assert.throws(()=>submissionEmailMessage(data,'noreply@chibaskogames.fr','developers@chibaskogames.fr',site),/invalid_site_configuration/)
