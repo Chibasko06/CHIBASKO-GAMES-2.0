@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {gameCompatibility,supportsDevice,initialDevice} from '../lib/gameCompatibility.ts'
+import {compatibilityLabels,gameCompatibility,supportsDevice,initialDevice} from '../lib/gameCompatibility.ts'
 import {catalogueInput} from '../lib/server/submissionCatalogue.ts'
 import {draftMetadata} from '../lib/server/developerDrafts.ts'
 import {getCataloguePage,getFeaturedGames,getHomepageHighlights,getGamesByCategory,getGameRecommendations,getGameBySlug} from '../lib/queries/games.ts'
@@ -10,6 +10,12 @@ test('la déclaration commune conserve les décisions legacy sans certifier les 
  for(const value of ['',null,'à tester'])assert.equal(gameCompatibility(value),'unknown')
  assert.equal(gameCompatibility('platform:mobile'),'mobile');assert.equal(gameCompatibility('platform:both'),'both')
  assert.equal(supportsDevice('Oui','desktop'),true);assert.equal(supportsDevice('Non','mobile'),false);assert.equal(supportsDevice(null,'mobile'),false)
+})
+
+test('les quatre valeurs stockées utilisent les libellés communs sans reclasser les jeux',()=>{
+ for(const [value,label]of [['platform:desktop','PC uniquement'],['platform:both','PC & mobile'],['platform:mobile','Mobile uniquement'],['platform:unknown','Non renseigné'],[null,'Non renseigné'],[undefined,'Non renseigné'],['','Non renseigné'],['Oui','PC & mobile'],['Non','PC uniquement']])assert.equal(compatibilityLabels[gameCompatibility(value)],label)
+ assert.equal(supportsDevice('platform:both','desktop'),true)
+ assert.equal(supportsDevice('platform:both','mobile'),true)
 })
 test('téléphone, tablette, hybride, robot et contexte inconnu ont un repli explicite',()=>{
  assert.equal(initialDevice('iPhone',null,undefined),'mobile');assert.equal(initialDevice('Android Tablet',null,undefined),'mobile')

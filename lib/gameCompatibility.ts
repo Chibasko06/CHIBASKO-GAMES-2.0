@@ -1,6 +1,6 @@
 export type GameCompatibility='desktop'|'mobile'|'both'|'unknown'
 export type DiscoveryDevice='all'|'desktop'|'mobile'
-export const compatibilityLabels:Record<GameCompatibility,string>={desktop:'Compatible ordinateur',mobile:'Compatible mobile',both:'Compatible sur les deux',unknown:'Compatibilité à vérifier'}
+export const compatibilityLabels:Record<GameCompatibility,string>={desktop:'PC uniquement',both:'PC & mobile',mobile:'Mobile uniquement',unknown:'Non renseigné'}
 export function gameCompatibility(value:string|boolean|null|undefined):GameCompatibility{
  if(value===true)return 'both'
  if(value===false)return 'desktop'

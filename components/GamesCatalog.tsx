@@ -108,8 +108,8 @@ export default function GamesCatalog({
               className="w-full border border-zinc-800 bg-black px-4 py-3 text-white outline-none focus:border-cyan-500"
             >
               <option value="all">Tous les jeux</option>
-              <option value="mobile">Compatible mobile</option>
-              <option value="desktop">Compatible ordinateur</option>
+              <option value="mobile">Jouer sur mobile</option>
+              <option value="desktop">Jouer sur PC</option>
             </select>
           </label>
         </div>
@@ -168,7 +168,7 @@ export default function GamesCatalog({
           ) : null}
           {deviceFilter !== 'all' ? (
             <span className="border border-zinc-800 px-2 py-1 text-xs uppercase tracking-[0.2em] text-zinc-300">
-              {deviceFilter === 'mobile' ? 'Mobile compatible' : 'PC uniquement'}
+              {deviceFilter === 'mobile' ? 'Filtre : mobile' : 'Filtre : PC'}
             </span>
           ) : null}
           {deferredSearch.trim() ? (

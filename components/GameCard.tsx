@@ -44,7 +44,7 @@ export function GameCard({ game }: Props) {
 
         <div className={styles.body}>
           <h3 className={styles.title} title={game.title}>{game.title}</h3>
-          <div className={styles.badges}><GameBadges game={game}/></div>
+          <div className={styles.badges}><GameBadges game={game} compatibility/></div>
           <div className={styles.categories}>
             {game.categories?.slice(0,2).map(category=><span key={category.id} title={category.name}>{category.name}</span>)}
           </div>
