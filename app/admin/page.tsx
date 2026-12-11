@@ -1,4 +1,5 @@
 "use client";
+import {gameDeletionExpected,gameDeletionConfirmation} from '@/lib/admin-game-deletion'
 import GameOwnerField from '@/components/admin/GameOwnerField'
 import {isoCatalogueDate} from '@/lib/catalogueDate'
 import {compatibilityLabels,gameCompatibility} from '@/lib/gameCompatibility'
@@ -199,6 +200,8 @@ function AdminPanel() {
   const [savingFaq, setSavingFaq] = useState(false)
   const [uploadingGameThumbnail, setUploadingGameThumbnail] = useState(false)
   const [uploadingUserAvatar, setUploadingUserAvatar] = useState(false)
+  const gameDeletionLocked=useRef(false)
+  const [gameNotice,setGameNotice]=useState<string|null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [deletionNotice, setDeletionNotice] = useState<string | null>(null)
   const navigationKey=section+':'+routeGameStatus
@@ -547,27 +550,29 @@ function AdminPanel() {
   }
 
   const handleDeleteGame = async (id: string) => {
-    if (!confirmDeletion('ce jeu')) {
-      return
+    if(gameDeletionLocked.current)return
+    const game=games.find(game=>game.id===id)
+    if(!game)return
+    if(game.is_published||game.active_version_id||game.external_revision_id){
+      setErrorMessage('Ce jeu est publié ou possède une source validée. Utilisez les actions de visibilité, de retrait ou d’archivage.');return
     }
-
-    setSavingGame(true)
+    const confirmation=window.prompt('Supprimer définitivement « '+game.title+' » ?\nIdentifiant : '+game.id+'\nFiche : '+game.slug+'\n\nSes dépôts non publiés, révisions URL, décisions, notifications et interactions associées seront supprimés. Les comptes et les autres jeux seront conservés. Les fichiers stockés ne seront pas supprimés.\n\nSaisissez SUPPRIMER pour confirmer.')
+    if(confirmation!==gameDeletionConfirmation)return
+    gameDeletionLocked.current=true
+    setSavingGame(true);setGameNotice(null);setErrorMessage(null)
     try {
-      const response = await authorizedFetch(`/api/admin/games/${id}`, { method: 'DELETE' })
-      const payload = await response.json()
-      if (!response.ok) {
-        throw new Error(payload.error || 'Erreur lors de la suppression du jeu.')
-      }
-      if (editingGameId === id) {
-        resetGameForm()
-      }
-      await Promise.all([loadGames(), loadCategories()])
-      setErrorMessage(null)
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Erreur lors de la suppression du jeu.')
-    } finally {
-      setSavingGame(false)
-    }
+      const response=await authorizedFetch('/api/admin/games/'+id,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirmation,expected:gameDeletionExpected(game)})})
+      const payload=await response.json()
+      if(!response.ok||payload.success!==true)throw new Error(payload.error||'La suppression n’a pas été confirmée. Rechargez la liste pour vérifier son état avant de recommencer.')
+      if(editingGameId===id)resetGameForm()
+      setGames(current=>current.filter(game=>game.id!==id))
+      setGamesTotal(current=>Math.max(0,current-1))
+      setGameNotice('Jeu « '+game.title+' » et dossiers associés supprimés. Les comptes sont conservés. Les fichiers stockés sont conservés.')
+      if(games.length===1&&gamesPage>1)setGamesPage(gamesPage-1)
+      else await loadGames()
+      await loadCategories()
+    } catch(error){setErrorMessage(error instanceof Error?error.message:'Impossible de supprimer ce jeu.')}
+    finally{gameDeletionLocked.current=false;setSavingGame(false)}
   }
 
   const handleDeleteUser = async (id: string) => {
@@ -840,6 +845,7 @@ function AdminPanel() {
               </form>
             </div>
           </AdminEditor>}
+          {gameNotice&&<p role="status" className="rounded-xl border border-emerald-900 bg-emerald-950/30 p-4 text-sm text-emerald-200">{gameNotice}</p>}
           <section className="admin-table-container min-w-0 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">{loadingGames ? <p role="status" className="p-5 text-sm text-zinc-400">Chargement des jeux…</p> : games.length ? <AdminGameTable games={games} busy={savingGame || uploadingGameThumbnail} onEdit={startEditGame} onDelete={id => void handleDeleteGame(id)} /> : !errorMessage&&<p className="p-6 text-sm text-zinc-400">Aucun jeu dans cette sélection.</p>}{!loadingGames&&!errorMessage&&<AdminPagination label="Pages des jeux administrés" page={gamesPage} total={gamesTotal} busy={loadingGames || savingGame} onPage={setGamesPage} />}
           </section>
 

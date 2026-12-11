@@ -251,3 +251,34 @@ test('le catalogue sépare le crédit et le compte, conserve le rattachement san
   assert.equal(writes[1].developer_name,'Crédit public')
  },AdminPage,'games')
 })
+
+test('supprimer un jeu demande une confirmation ciblée et ne retire la ligne qu’après succès',async t=>{
+ const original=globalThis.fetch,requests=[];let finish,deleted=false
+ const game={id:'dc120000-0000-4000-8000-000000000003',title:'Brouillon URL',slug:'draft-delete-fixture',game_type:'classic',game_url:'https://example.com',is_published:false,active_version_id:null,external_revision_id:null,owners:[]}
+ t.mock.method(globalThis,'fetch',async(input,init)=>{
+  if(String(input).startsWith('/api/admin/games?page='))return Response.json({games:deleted?[]:[game],total:deleted?0:1})
+  if(input==='/api/admin/games/'+game.id&&init.method==='DELETE'){
+   requests.push(JSON.parse(init.body))
+   return new Promise(resolve=>{finish=success=>{deleted=success;resolve(Response.json(success?{success:true}:{error:'Une notification est en cours de traitement.'},{status:success?200:409}))}})
+  }
+  return original(input,init)
+ })
+ await mounted(async()=>{
+  const remove=()=>Array.from(document.querySelectorAll('button')).find(button=>button.textContent.includes('Supprimer')&&button.textContent.includes(game.title))
+  window.prompt=()=>null
+  await act(async()=>remove().click());assert.equal(requests.length,0)
+  let promptText=''
+  window.prompt=text=>{promptText=text;return 'SUPPRIMER'}
+  const button=remove()
+  await act(async()=>{button.click();button.click()})
+  assert.equal(requests.length,1);assert.equal(button.disabled,true)
+  assert.match(promptText,/Brouillon URL/);assert.ok(promptText.includes(game.id))
+  assert.ok(remove(),'La ligne reste visible tant que la transaction n’est pas confirmée')
+  await act(async()=>finish(false));assert.ok(remove());assert.match(document.body.textContent,/notification est en cours/)
+  await act(async()=>remove().click())
+  assert.equal(requests.length,2)
+  assert.deepEqual(requests[1],{confirmation:'SUPPRIMER',expected:{title:game.title,slug:game.slug,isPublished:false,activeVersionId:null,externalRevisionId:null}})
+  await act(async()=>finish(true))
+  assert.equal(remove(),undefined);assert.match(document.body.textContent,/dossiers associés supprimés/)
+ },AdminPage,'games')
+})

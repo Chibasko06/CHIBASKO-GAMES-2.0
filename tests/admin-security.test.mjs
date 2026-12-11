@@ -66,6 +66,27 @@ test('un nouveau rattachement exige un développeur vérifié avant toute sauveg
  assert.equal(writes[0].args.p_owner,ids.normal)
 })
 
+test('la suppression exige une confirmation, utilise une transaction et garde les erreurs privées',async t=>{
+ const {DELETE}=await import('../app/api/admin/games/[id]/route.ts')
+ const id=ids.normal,expected={title:'Brouillon',slug:'draft-fixture',isPublished:false,activeVersionId:null,externalRevisionId:null}
+ const req=body=>new NextRequest('https://site.example/api/admin/games/'+id,{method:'DELETE',headers:request('admin').headers,body:JSON.stringify(body)})
+ const writes=[]
+ t.mock.method(privileged,'rpc',async(name,args)=>{writes.push({name,args});return {data:{id,deleted:{games:1}},error:null}})
+ for(const body of [{},{confirmation:'NON',expected},{confirmation:'SUPPRIMER',expected:{}},{confirmation:'SUPPRIMER',expected:{...expected,arbitrary:true}}])assert.equal((await DELETE(req(body),{params:Promise.resolve({id})})).status,400)
+ assert.equal(writes.length,0)
+ assert.equal((await DELETE(req({confirmation:'SUPPRIMER',expected}),{params:Promise.resolve({id:'invalid'})})).status,400)
+ const response=await DELETE(req({confirmation:'SUPPRIMER',expected}),{params:Promise.resolve({id})})
+ assert.equal(response.status,200);assert.equal((await response.json()).success,true)
+ assert.deepEqual(writes,[{name:'admin_delete_game',args:{p_actor:ids.admin,p_game:id,p_expected:expected,p_confirmation:'SUPPRIMER'}}])
+ for(const message of ['game_delete_protected','game_delete_builds','game_delete_busy','game_delete_dependencies']){
+  privileged.rpc=async()=>({data:null,error:{code:'P0001',message}})
+  assert.equal((await DELETE(req({confirmation:'SUPPRIMER',expected}),{params:Promise.resolve({id})})).status,409)
+ }
+ privileged.rpc=async()=>({data:null,error:{code:'XX000',message:'private SQL credentials'}})
+ const failed=await DELETE(req({confirmation:'SUPPRIMER',expected}),{params:Promise.resolve({id})})
+ assert.equal(failed.status,503);assert.doesNotMatch(await failed.text(),/private SQL|credentials/)
+})
+
 test('FAQ : les vrais handlers refusent les non-administrateurs avant toute écriture',async()=>{
  const {POST}=await import('../app/api/admin/faq/route.ts')
  const {PATCH,DELETE}=await import('../app/api/admin/faq/[id]/route.ts')

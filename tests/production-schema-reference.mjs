@@ -56,6 +56,10 @@ try {
  assert.deepEqual(await snapshot(),base,'Une fermeture prématurée ne modifie aucun privilège');
  for(const name of migrations) {
   if(name==='20261203000100_creator_zip_only.sql'){
+   if(process.argv.includes('--focus-admin-game-deletion')){
+    const {setupFourDraftsFixture}=await import('./delete-four-drafts-db.mjs')
+    await setupFourDraftsFixture(async sql=>(await query(sql)).stdout.trim())
+   }
    // Les anciennes écritures ne servent qu’à qualifier l’historique avant fermeture.
    for(const file of ['external-game-publication-db.sql','external-developer-submission-db.sql'])await run('psql',[...args,'-f',join(root,'tests',file)])
    if(process.argv.includes('--focus-external-publication')){
@@ -173,7 +177,13 @@ try {
   }
   const state=await snapshot();snapshots.push(state);reference.stages.push(state.objects)
  }
- if(process.argv.includes('--focus-verified-publication')){
+ if(process.argv.includes('--focus-admin-game-deletion')){
+  const {adminGameDeletionIntegration}=await import('./admin-game-deletion-db.mjs')
+  await adminGameDeletionIntegration(async sql=>(await query(sql)).stdout.trim())
+  if(process.argv.includes('--write'))await writeFile(join(root,'contracts/production-schema.v1.json'),JSON.stringify(reference)+'\n')
+  else assert.deepEqual(JSON.parse(await readFile(join(root,'contracts/production-schema.v1.json'),'utf8')),reference)
+  console.log('Admin deletion SQL PASS: exact target, external history, notifications, permissions, concurrency and retained public games/accounts. Disposable database only.')
+ }else if(process.argv.includes('--focus-verified-publication')){
   const {verifiedPublicationIntegration}=await import('./verified-publication-db.mjs')
   await verifiedPublicationIntegration(async sql=>(await query(sql)).stdout.trim())
   if(process.argv.includes('--write'))await writeFile(join(root,'contracts/production-schema.v1.json'),JSON.stringify(reference)+'\n')
