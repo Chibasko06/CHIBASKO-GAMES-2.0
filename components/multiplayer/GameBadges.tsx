@@ -12,7 +12,7 @@ export function GameBadges({ game,compatibility=false }: { game: GameBadgeData;c
       <span className="rounded-full border border-cyan-800 bg-cyan-950/40 px-3 py-1 text-cyan-200">Multijoueur</span>
       <span className="text-zinc-300">{multiplayerCapacityLabel(capabilities)}</span>
     </>}
-    {compatibility&&<span className="rounded-full border border-zinc-700 px-3 py-1 text-zinc-300"><span className="sr-only">Appareils compatibles : </span>{compatibilityLabels[gameCompatibility(game.mobile_compatible)]}</span>}
+    {compatibility&&<span className="compatibility-label rounded-full border border-zinc-700 px-3 py-1 text-zinc-300"><span className="sr-only">Appareils compatibles : </span>{compatibilityLabels[gameCompatibility(game.mobile_compatible)]}</span>}
     {game.is_beta && <span className="rounded-full border border-amber-800 bg-amber-950/30 px-3 py-1 text-amber-200">Bêta</span>}
   </div>
 }

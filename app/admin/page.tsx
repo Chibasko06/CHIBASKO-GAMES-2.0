@@ -785,7 +785,7 @@ function AdminPanel() {
                   <input type="date" aria-label="Date de sortie" value={isoCatalogueDate(gameForm.release_date_text)??''} onChange={(e) => handleGameChange('release_date_text', e.target.value)} className="bg-black border border-zinc-800 p-3 text-white outline-none focus:border-cyan-500" />
                 </FormField>
                 <FormField label="Appareils compatibles">
-                  <select value={'platform:'+gameCompatibility(gameForm.mobile_compatible)} onChange={e=>handleGameChange('mobile_compatible',e.target.value)} className="bg-black border border-zinc-800 p-3 text-white outline-none focus:border-cyan-500">{Object.entries(compatibilityLabels).map(([value,label])=><option key={value} value={'platform:'+value}>{label}</option>)}</select>
+                  <select value={'platform:'+gameCompatibility(gameForm.mobile_compatible)} onChange={e=>handleGameChange('mobile_compatible',e.target.value)} className="compatibility-label bg-black border border-zinc-800 p-3 text-white outline-none focus:border-cyan-500">{Object.entries(compatibilityLabels).map(([value,label])=><option key={value} value={'platform:'+value}>{label}</option>)}</select>
                 </FormField>
                 <FormField label="Technologie">
                   <input value={gameForm.technology} onChange={(e) => handleGameChange('technology', e.target.value)} placeholder="Technologie" className="bg-black border border-zinc-800 p-3 text-white outline-none focus:border-cyan-500" />

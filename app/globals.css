@@ -39,6 +39,11 @@ body {
   font-family: "Trebuchet MS", "Segoe UI", sans-serif;
 }
 
+/* Une police commune garde les libellés de compatibilité lisibles, notamment le signe &. */
+.compatibility-label {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
 a {
   text-decoration: none;
 }

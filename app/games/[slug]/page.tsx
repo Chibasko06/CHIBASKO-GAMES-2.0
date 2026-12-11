@@ -98,6 +98,25 @@ export default async function GamePage({
 
       </div>
 
+      <section aria-label="Statistiques du jeu" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <div className="rounded-[20px] border border-zinc-800 bg-zinc-950 p-4">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500">Vues</p>
+          <p className="mt-2 text-2xl font-black text-white">{game.views_count}</p>
+        </div>
+        <div className="rounded-[20px] border border-zinc-800 bg-zinc-950 p-4">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500">Likes</p>
+          <p className="mt-2 text-2xl font-black text-white">{game.likes_count}</p>
+        </div>
+        <div className="rounded-[20px] border border-zinc-800 bg-zinc-950 p-4">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500">Dislikes</p>
+          <p className="mt-2 text-2xl font-black text-white">{game.dislikes_count}</p>
+        </div>
+        <div className="rounded-[20px] border border-zinc-800 bg-zinc-950 p-4">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500">Note moyenne</p>
+          <p className="mt-2 text-2xl font-black text-white">{game.average_rating.toFixed(1)} / 5</p>
+        </div>
+      </section>
+
       <GamePagePlayerLayout recommendations={selectGameRecommendations(game,await getGameRecommendations(game))} primaryCategoryId={game.categories[0]?.id}>
 
       {standaloneKind==='external' ? (
@@ -140,8 +159,8 @@ export default async function GamePage({
           <p className="text-base font-bold text-white">{catalogueDateLabel(game.release_date_text)}</p>
         </div>
         <div className="bg-zinc-900 border border-zinc-800 p-4">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500 mb-2">Mobile</p>
-          <p className="text-base font-bold text-white">{compatibilityLabels[gameCompatibility(game.mobile_compatible)]}</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500 mb-2">Appareils compatibles</p>
+          <p className="compatibility-label text-base font-bold text-white">{compatibilityLabels[gameCompatibility(game.mobile_compatible)]}</p>
         </div>
         <div className="bg-zinc-900 border border-zinc-800 p-4">
           <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500 mb-2">Technologie</p>
@@ -159,24 +178,6 @@ export default async function GamePage({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-[20px] border border-zinc-800 bg-zinc-950 p-4">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500">Vues</p>
-          <p className="mt-2 text-2xl font-black text-white">{game.views_count}</p>
-        </div>
-        <div className="rounded-[20px] border border-zinc-800 bg-zinc-950 p-4">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500">Likes</p>
-          <p className="mt-2 text-2xl font-black text-white">{game.likes_count}</p>
-        </div>
-        <div className="rounded-[20px] border border-zinc-800 bg-zinc-950 p-4">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500">Dislikes</p>
-          <p className="mt-2 text-2xl font-black text-white">{game.dislikes_count}</p>
-        </div>
-        <div className="rounded-[20px] border border-zinc-800 bg-zinc-950 p-4">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-zinc-500">Note moyenne</p>
-          <p className="mt-2 text-2xl font-black text-white">{game.average_rating.toFixed(1)} / 5</p>
-        </div>
-      </div>
 
       <GameReviews gameId={game.id} />
     </div>
