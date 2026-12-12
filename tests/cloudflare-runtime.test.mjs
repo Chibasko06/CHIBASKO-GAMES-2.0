@@ -63,11 +63,12 @@ test('le Worker OpenNext démarre et rend les pages dynamiques sans accès dista
  const cookie=[...references].map(ref=>'sb-'+ref+'-auth-token=base64-'+Buffer.from(JSON.stringify(session)).toString('base64url')).join('; ')
  try{
   const diagnosticReads=reads+profileReads
-  const diagnostic=await worker.dispatchFetch('https://chibaskogames.fr/diagnostics/game-storage')
-  assert.equal(diagnostic.status,200)
+  const diagnostic=await worker.dispatchFetch('https://chibaskogames.fr/diagnostics/game-storage',{redirect:'manual'})
+  assert.equal(diagnostic.status,307)
   const diagnosticHtml=await diagnostic.text()
-  assert.ok(diagnosticHtml.includes('Lancer le diagnostic'))
-  assert.ok(diagnosticHtml.includes('diagnostics.chibaskogames-play.fr'))
+  assert.equal(new URL(diagnostic.headers.get('location'),'https://chibaskogames.fr').pathname,'/login')
+  assert.match(diagnostic.headers.get('cache-control'),/no-store/)
+  assert.ok(!diagnosticHtml.includes('Lancer le diagnostic'))
   assert.equal(reads+profileReads,diagnosticReads,'Le diagnostic ne doit pas charger de données Supabase.')
   for(const path of ['/','/games/stickman-fights']){
    const response=await worker.dispatchFetch('https://chibaskogames.fr'+path)

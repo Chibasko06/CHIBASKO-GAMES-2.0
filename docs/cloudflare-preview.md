@@ -1,5 +1,9 @@
 # Cloudflare : portail public et preview
 
+Sécurité des accès alternatifs et diagnostic administrateur :
+[procédure dédiée](diagnostics-security.md). Le marquage SEO des hôtes preview
+ne constitue pas une protection Cloudflare Access.
+
 ## Choix et limites
 
 OpenNext adapte le véritable `next build` à Workers, avec App Router, SSR,

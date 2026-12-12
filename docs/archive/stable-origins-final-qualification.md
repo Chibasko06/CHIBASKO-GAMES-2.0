@@ -1,3 +1,5 @@
+> Archive historique : constat daté, pas une consigne d’activation actuelle. Voir [la sécurité des diagnostics](../diagnostics-security.md) et [le guide Cloudflare](../cloudflare-preview.md).
+
 # Origines stables : qualification finale et mise en production
 
 État au 10 novembre 2026 : **verdict B, activation non autorisée**. `GAME_STABLE_ORIGINS_ENABLED` reste à `0`. Les sauvegardes restent dans le navigateur, sans sauvegarde cloud. Ce document remplace les conclusions et procédures des deux rapports précédents.

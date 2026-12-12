@@ -13,7 +13,7 @@ export type GameLaunchDescriptor = Readonly<{
   capabilities:GameBuildManifest['capabilities'];contentOrigin:string
   integrationMode?:'classic'|'sdk'
 }>
-export type GatewayConfiguration = Readonly<{stableOrigins?:boolean;publicBase:string;previewBase:string;contentBase?:string;portalOrigins:readonly string[]}>
+export type GatewayConfiguration = Readonly<{storageDiagnosticSecret?:string;stableOrigins?:boolean;publicBase:string;previewBase:string;contentBase?:string;portalOrigins:readonly string[]}>
 export type PreviewRecord = {id:string;version_id:string;execution:Execution;expires_at:string}
 export const PREVIEW_POLICY = Object.freeze({ticketSeconds:60,sessionSeconds:900,maxIssuePerMinute:30})
 export const PREVIEW_COOKIE='__Host-cg-preview'

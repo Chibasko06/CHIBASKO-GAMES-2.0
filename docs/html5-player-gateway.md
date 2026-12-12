@@ -32,6 +32,6 @@ Le bouton plein écran du lecteur est conservé. La navigation native vers un au
 
 ## Qualification et production
 
-Voir [le rapport final](stable-origins-final-qualification.md) : matrice de cookies, tests HTTPS réellement isolés, navigateur avec PostgreSQL jetable, correction du mélange de versions, diagnostic public de stockage, migrations, Cloudflare, coûts, activation et retour arrière.
+Voir [le rapport final](archive/stable-origins-final-qualification.md) : matrice de cookies, tests HTTPS réellement isolés, navigateur avec PostgreSQL jetable, correction du mélange de versions, diagnostic administrateur de stockage, migrations, Cloudflare, coûts, activation et retour arrière.
 
 **Verdict B : flag maintenu à 0.** Les preuves locales ne remplacent pas Safari Apple, la configuration Cloudflare réelle et les préflights complets du schéma de production.

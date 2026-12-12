@@ -1,4 +1,5 @@
-// The same Worker serves the public custom domains and protected preview hosts.
+// SEO isolation only. Authentication is enforced by application guards, not robots.
+// Cloudflare Access on alternate hosts must be verified separately in Cloudflare.
 const publicHosts = new Set(['chibaskogames.fr', 'www.chibaskogames.fr'])
 
 export function previewHandler(handler) {

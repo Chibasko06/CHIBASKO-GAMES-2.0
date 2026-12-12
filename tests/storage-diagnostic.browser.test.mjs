@@ -4,15 +4,17 @@ import {build} from 'esbuild'
 import {chromium,firefox,webkit} from '@playwright/test'
 import {createArtifactGateway} from '../lib/game-distribution/gateway/gateway.ts'
 import {localHTTPSFixture} from './helpers/local-https.mjs'
+import {issueStorageAuthorization} from '../lib/game-distribution/gateway/storage-authorization.ts'
 
 test('Diagnostic visible : deux chargements réels, aucune session SQL ni lecture R2',{timeout:60000},async()=>{
  const engine=process.env.RUNTIME_BROWSER_ENGINE??'chromium',type={chromium,firefox,webkit}[engine];assert.ok(type)
  const bundle=await build({entryPoints:['tests/fixtures/storage-diagnostic-host.tsx'],bundle:true,platform:'browser',format:'iife',jsx:'automatic',write:false,define:{'process.env.NODE_ENV':'"production"'}})
  const reads=[];let dbCalls=0,storageCalls=0
- const gateway=createArtifactGateway({publicBase:'chibaskogames-play.fr',previewBase:'chibaskogames-play.fr',contentBase:'chibaskogames-play.fr',portalOrigins:['https://portal.test']},{db:{async call(){dbCalls++;throw Error('SQL interdit dans ce diagnostic')}},storage:{async head(){storageCalls++;throw Error('R2 interdit')},async get(){storageCalls++;throw Error('R2 interdit')}}})
+ const secret='fixture-storage-diagnostic-secret-32-characters',ticket=await issueStorageAuthorization(secret,'https://diagnostics.chibaskogames-play.fr','https://portal.test')
+ const gateway=createArtifactGateway({storageDiagnosticSecret:secret,publicBase:'chibaskogames-play.fr',previewBase:'chibaskogames-play.fr',contentBase:'chibaskogames-play.fr',portalOrigins:['https://portal.test']},{db:{async call(){dbCalls++;throw Error('SQL interdit dans ce diagnostic')}},storage:{async head(){storageCalls++;throw Error('R2 interdit')},async get(){storageCalls++;throw Error('R2 interdit')}}})
  const transport=await localHTTPSFixture(host=>['portal.test','diagnostics.chibaskogames-play.fr'].includes(host),async request=>{
   const url=new URL(request.url)
-  if(url.hostname==='portal.test')return url.pathname==='/host.js'?new Response(bundle.outputFiles[0].contents,{headers:{'Content-Type':'text/javascript'}}):new Response('<!doctype html><html lang="fr"><div id="root"></div><script src="/host.js"></script></html>',{headers:{'Content-Type':'text/html'}})
+  if(url.hostname==='portal.test')return url.pathname==='/host.js'?new Response(bundle.outputFiles[0].contents,{headers:{'Content-Type':'text/javascript'}}):new Response('<!doctype html><html lang="fr"><div id="root" data-ticket="'+ticket+'"></div><script src="/host.js"></script></html>',{headers:{'Content-Type':'text/html'}})
   const response=await gateway(request)
   if(url.pathname==='/check')reads.push((await response.clone().json()).cookie)
   return response

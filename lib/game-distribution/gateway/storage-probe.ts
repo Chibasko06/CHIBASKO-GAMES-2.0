@@ -1,13 +1,17 @@
 import {GatewayError,type GatewayConfiguration} from './contracts'
 import {publicCookieHeader,publicCookieValue} from './public-origin'
 import {sha256} from '../build'
+import {verifyStorageAuthorization} from './storage-authorization'
 
 export function storageProbeHost(base:string){return 'diagnostics.'+base}
 
 // Cet hôte ne dessert aucun fichier de jeu et ne réserve aucune session SQL.
 export async function storageProbeResponse(request:Request,config:GatewayConfiguration){
  const url=new URL(request.url),headers=new Headers({'Cache-Control':'private, no-store','Content-Type':'text/html; charset=utf-8','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Origin-Agent-Cluster':'?1'})
- if(url.search)throw new GatewayError('invalid_request',400)
+ if(url.pathname!=='/'&&url.pathname!=='/check')throw new GatewayError('artifact_not_found',404)
+ const ticket=url.pathname==='/'?url.searchParams.get('authorization')??'':request.headers.get('authorization')?.replace(/^Bearer /,'')??''
+ if(!await verifyStorageAuthorization(ticket,config.storageDiagnosticSecret??'',url.origin,config.portalOrigins))throw new GatewayError('forbidden',403)
+ if(url.pathname==='/check'?Boolean(url.search):[...url.searchParams.keys()].some(key=>key!=='authorization')||url.searchParams.getAll('authorization').length!==1)throw new GatewayError('invalid_request',400)
  if(url.pathname==='/check'){
   if(request.method!=='POST'||request.headers.get('origin')!==url.origin||request.headers.get('content-type')?.split(';')[0]!=='application/json')throw new GatewayError('forbidden',403)
   const reader=request.body?.getReader();if(!reader)throw new GatewayError('invalid_request',400)
@@ -36,7 +40,7 @@ export async function storageProbeResponse(request:Request,config:GatewayConfigu
   try{const open=indexedDB.open(key,1);open.onupgradeneeded=()=>{if(!open.result.objectStoreNames.contains('probe'))open.result.createObjectStore('probe')};open.onerror=open.onblocked=()=>finish(false);open.onsuccess=()=>{if(done){open.result.close();return}db=open.result;try{const tx=db.transaction('probe',phase==='write'?'readwrite':'readonly'),store=tx.objectStore('probe');let valid=phase==='write';const operation=phase==='write'?store.put(nonce,'nonce'):store.get('nonce');operation.onsuccess=()=>{if(phase==='read')valid=operation.result===nonce};tx.oncomplete=()=>finish(valid);tx.onerror=tx.onabort=()=>finish(false)}catch{finish(false)}}}catch{finish(false)}
  });
  let sent=false;const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),5000);
- try{const r=await fetch('/check',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({hash:${JSON.stringify(hash)},phase}),signal:abort.signal,redirect:'error'});if(r.ok)sent=(await r.json()).cookie===true}catch{}finally{clearTimeout(timer)}
+ try{const r=await fetch('/check',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Authorization':${JSON.stringify('Bearer '+ticket)}},body:JSON.stringify({hash:${JSON.stringify(hash)},phase}),signal:abort.signal,redirect:'error'});if(r.ok)sent=(await r.json()).cookie===true}catch{}finally{clearTimeout(timer)}
  const result={cookie:sent,retained:phase==='write'||${JSON.stringify(previousHash)}===p.get('previousHash'),local,indexed:await indexed};
  parent.postMessage({channel:'chibasko.storage-check',nonce,phase,hash:${JSON.stringify(hash)},result},target);
 });`

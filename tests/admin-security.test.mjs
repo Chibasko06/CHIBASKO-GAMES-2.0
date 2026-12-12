@@ -307,6 +307,17 @@ test('server page proxy and layout reject anonymous/normal users, authorize admi
     else assert.equal(await AdminLayout({children:'private'}),'private')
   }
 })
+
+test('le diagnostic exige un administrateur même sur workers.dev',async()=>{
+ for(const host of ['site.example','preview.workers.dev'])for(const role of [null,'normal','admin']){
+  const source=pageRequest(role,'/diagnostics/game-storage')
+  const req=new NextRequest('https://'+host+'/diagnostics/game-storage',{headers:source.headers})
+  for(const cookie of source.cookies.getAll())req.cookies.set(cookie.name,cookie.value)
+  const response=await proxy(req)
+  assert.equal(response.status,role===null?307:role==='normal'?404:200)
+  assert.match(response.headers.get('cache-control'),/private.*no-store/)
+ }
+})
 test('membership query failures and forged cookies fail closed without data or credential logs',async t=>{
   const logs=[];for(const method of ['log','warn','error'])t.mock.method(console,method,(...args)=>logs.push(args))
   const r=pageRequest('normal');r.cookies.set('is_admin','true');assert.equal((await proxy(r)).status,404)

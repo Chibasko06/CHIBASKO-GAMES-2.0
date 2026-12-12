@@ -1,3 +1,5 @@
+> Archive historique : constat daté, pas une consigne d’activation actuelle. Voir [la sécurité des diagnostics](../diagnostics-security.md) et [le guide Cloudflare](../cloudflare-preview.md).
+
 # Origines stables : procédure de production
 
 La procédure à jour est dans [Qualification finale et mise en production](stable-origins-final-qualification.md).

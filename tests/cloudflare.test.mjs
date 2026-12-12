@@ -122,7 +122,7 @@ test('public routing preserves legitimate application noindex headers', async ()
   assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow')
 })
 
-test('staging, workers.dev and lookalike domains remain protected despite canonical or forwarded public hosts', async () => {
+test('staging, workers.dev et domaines ressemblants gardent le noindex, sans prétendre contrôler l’accès', async () => {
   const handler = previewHandler({ fetch: async () => new Response('page') })
   for (const hostname of ['chibasko-games-preview.example.workers.dev', 'staging.chibaskogames.fr', 'chibaskogames.fr.example.org', 'preview.example.org']) {
     for (const path of ['/', '/robots.txt', '/ads.txt', '/developpeurs']) {

@@ -18,7 +18,7 @@ export async function proxy(request: NextRequest) {
       },
     },
   })
-  const administrative=request.nextUrl.pathname.startsWith('/admin')
+  const administrative=request.nextUrl.pathname.startsWith('/admin')||request.nextUrl.pathname==='/diagnostics/game-storage'
   if(!administrative){
     try {
       // La session locale ne sert pas d'autorisation : PostgreSQL valide le JWT.
@@ -56,4 +56,4 @@ export async function proxy(request: NextRequest) {
 }
 // Before every page render (including future children), not only a cached layout.
 // API routes require their own validated Bearer token; ambient cookies never suffice.
-export const config = { matcher: ['/admin/:path*','/players/:path*'] }
+export const config = { matcher: ['/admin/:path*','/players/:path*','/diagnostics/game-storage'] }

@@ -24,12 +24,12 @@ export async function deleteFourDraftsIntegration(query,runFile){
  const ids=['d417db7c-3cd8-44cf-ae9d-4c967f0d8984','2b5e1afd-4c54-4cdb-a873-793ea502c49f','d8c85dc2-9bd6-4d8f-b3d0-2c685a9ebe60','274263f3-f339-4ad6-a4be-55feeef43ee2']
  const titles=['STAR AGAINST THE DARK','SCARECROW SMASHER','BRIDGE STRESS TEST','WARSHIP WORKSHOP']
  const targets=ids.map(id=>`'${id}'::uuid`).join(',')
- const script='scripts/sql/delete-four-ant-games-drafts.sql'
+ const script='scripts/sql/archive/delete-four-ant-games-drafts.sql'
  const untouched=async()=>query(`select md5(coalesce(jsonb_agg(to_jsonb(g) order by g.id)::text,'')) from public.games g where id not in(${targets})`)
  const others=await untouched()
  const accounts=await query('select md5(jsonb_agg(to_jsonb(a) order by id)::text) from auth.users a')
  const profiles=await query('select md5(jsonb_agg(to_jsonb(p) order by id)::text) from public.profiles p')
- await runFile('scripts/sql/inspect-four-ant-games-drafts.sql')
+ await runFile('scripts/sql/archive/inspect-four-ant-games-drafts.sql')
  const fails=async()=>{
   await assert.rejects(runFile(script))
   assert.equal(await query(`select count(*) from public.games where id in(${targets})`),'4')

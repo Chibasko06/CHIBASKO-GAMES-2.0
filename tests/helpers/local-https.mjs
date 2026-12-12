@@ -22,7 +22,11 @@ export async function localHTTPSFixture(allowedHost,handler){
  })
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
  const proxy=httpServer((_req,res)=>{res.writeHead(403);res.end()})
- proxy.on('connection',socket=>{sockets.add(socket);socket.on('close',()=>sockets.delete(socket))})
+ proxy.on('connection',socket=>{
+  sockets.add(socket);socket.on('close',()=>sockets.delete(socket))
+  // Les navigateurs ferment aussi des connexions spéculatives avant CONNECT.
+  socket.on('error',error=>{if(error.code!=='ECONNRESET')errors.push(error)})
+ })
  proxy.on('connect',(req,socket,head)=>{
   let target;try{target=new URL('https://'+req.url)}catch{socket.destroy();return}
   if(!allowedHost(target.hostname)||(target.port&&target.port!=='443')){socket.end('HTTP/1.1 403 Forbidden\r\n\r\n');return}

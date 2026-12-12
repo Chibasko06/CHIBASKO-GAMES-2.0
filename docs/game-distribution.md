@@ -96,7 +96,7 @@ Une requête absolue sans contexte de version est refusée ; un build imposant
 une autre origine ne reçoivent pas ce référent. Aucun HTML ou JavaScript du jeu
 n'est réécrit par le Gateway et aucune nouvelle version du SDK n'est requise.
 
-Voir [la qualification des origines stables](stable-origins-final-qualification.md)
+Voir [la qualification des origines stables](archive/stable-origins-final-qualification.md)
 avant toute activation : le flag de production reste désactivé.
 
 ## 5. Exclusions volontaires

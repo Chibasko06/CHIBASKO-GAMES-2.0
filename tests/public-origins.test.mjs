@@ -5,6 +5,7 @@ import {publicCookieValue,publicGameHost,publicBuildPath,publicVersionRequest} f
 import {artifactRequestPath} from '../lib/game-distribution/gateway/http.ts'
 import {launchConfiguration} from '../lib/server/gameLaunchConfiguration.ts'
 import {validateLaunchHandle} from '../lib/game-runtime/controller.ts'
+import {issueStorageAuthorization} from '../lib/game-distribution/gateway/storage-authorization.ts'
 
 const config={publicBase:'chibaskogames-play.fr',previewBase:'chibaskogames-play.fr',contentBase:'chibaskogames-play.fr',portalOrigins:['https://portal.test'],stableOrigins:true}
 test('Le flag serveur est désactivé par défaut et refuse les valeurs ambiguës',()=>{
@@ -17,12 +18,15 @@ test('Le flag serveur est désactivé par défaut et refuse les valeurs ambiguë
 test('L’hôte de diagnostic ne dessert aucun jeu et n’appelle ni SQL ni R2',async()=>{
  const forbidden=async()=>assert.fail('Aucun accès de stockage ne doit être effectué')
  const {createArtifactGateway}=await import('../lib/game-distribution/gateway/gateway.ts')
- const gateway=createArtifactGateway({...config,stableOrigins:false},{db:{call:forbidden},storage:{head:forbidden,get:forbidden}}),origin='https://diagnostics.'+config.contentBase
- const root=await gateway(new Request(origin+'/'));assert.equal(root.status,200);assert.match(root.headers.get('set-cookie'),/__Host-cg-public=/);assert.match(root.headers.get('content-security-policy'),/nonce-/)
+ const secret='fixture-storage-diagnostic-secret-32-characters'
+ const gateway=createArtifactGateway({...config,stableOrigins:false,storageDiagnosticSecret:secret},{db:{call:forbidden},storage:{head:forbidden,get:forbidden}}),origin='https://diagnostics.'+config.contentBase
+ assert.equal((await gateway(new Request(origin+'/'))).status,403)
+ const ticket=await issueStorageAuthorization(secret,origin,config.portalOrigins[0])
+ const root=await gateway(new Request(origin+'/?authorization='+ticket));assert.equal(root.status,200);assert.match(root.headers.get('set-cookie'),/__Host-cg-public=/);assert.match(root.headers.get('content-security-policy'),/nonce-/)
  assert.equal((await gateway(new Request(origin+'/asset.data'))).status,404)
  assert.equal((await gateway(new Request(origin+'/',{headers:{'service-worker':'script'}}))).status,403)
  assert.equal((await gateway(new Request(origin+'/check',{method:'POST',headers:{Origin:'https://other.test','Content-Type':'application/json'},body:'{}'}))).status,403)
- assert.equal((await gateway(new Request(origin+'/check',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({hash:'a'.repeat(64),phase:['read']})}))).status,400)
+ assert.equal((await gateway(new Request(origin+'/check',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Authorization:'Bearer '+ticket},body:JSON.stringify({hash:'a'.repeat(64),phase:['read']})}))).status,400)
 })
 test('Accès stable : ticket dans le fragment seulement, échange unique et accès contrôlé à chaque fichier',async()=>{
  const h=await runtimeHarness('solo','published','normal',config,'classic',files=>files.set('docs/index.html',new TextEncoder().encode('<!doctype html><title>Documentation</title>'))),a=await h.client.create(h.request),d=a.descriptor

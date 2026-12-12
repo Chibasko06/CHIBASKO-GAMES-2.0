@@ -1,3 +1,5 @@
+> Archive historique : constat daté, pas une consigne d’activation actuelle. Voir [la sécurité des diagnostics](../diagnostics-security.md) et [le guide Cloudflare](../cloudflare-preview.md).
+
 # Validation du build Cloudflare
 
 ## Pipeline de production
